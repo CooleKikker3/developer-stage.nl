@@ -1,0 +1,22 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties" : {
+        "description": "Groentje"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [4.12142, 52.090737]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [5.02142, 52.090737]
+      }
+    }
+  ]
+}

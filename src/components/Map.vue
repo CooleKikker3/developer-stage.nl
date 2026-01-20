@@ -5,7 +5,7 @@
 </template>
 
 <script setup>
-import {Map, MapStyle, config, LngLat, LngLatBounds, helpers} from '@maptiler/sdk';
+import {Map, MapStyle, config, LngLat, LngLatBounds, helpers, Popup} from '@maptiler/sdk';
 import { shallowRef, onMounted, onUnmounted, markRaw } from 'vue';
 import '@maptiler/sdk/dist/maptiler-sdk.css';
 
@@ -29,25 +29,7 @@ onMounted(() => {
   {
     map.addSource('companies', {
       type: 'geojson',
-      data: {
-        type: "FeatureCollection",
-        features: [
-          {
-            type: "Feature",
-            geometry: {
-              type: "Point",
-              coordinates: [5.12142, 52.090737]
-            }
-          },
-          {
-            type: "Feature",
-            geometry: {
-              type: "Point",
-              coordinates: [5.02142, 52.090737]
-            }
-          }
-        ]
-      },
+      data: await fetch("data.json").then(res => res.json()),
       cluster: true,
       clusterRadius: 50
     });
@@ -92,6 +74,32 @@ onMounted(() => {
     });
 
 
+    map.on('click', 'unclustered-point', function (e) {
+      const coordinates = e.features[0].geometry.coordinates.slice();
+      const description = e.features[0].properties.description;
+
+      // Ensure that if the map is zoomed out such that multiple
+      // copies of the feature are visible, the popup appears
+      // over the copy being pointed to.
+      while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
+        coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
+      }
+
+      new Popup()
+          .setLngLat(coordinates)
+          .setHTML(description)
+          .addTo(map);
+    });
+
+    // Change the cursor to a pointer when the mouse is over the places layer.
+    map.on('mouseenter', 'unclustered-point', function () {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+
+    // Change it back to a pointer when it leaves.
+    map.on('mouseleave', 'unclustered-point', function () {
+      map.getCanvas().style.cursor = '';
+    });
 })
 
     onUnmounted(() => {
