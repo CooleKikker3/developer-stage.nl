@@ -1,13 +1,27 @@
 <template>
-  <div class="map-wrap">
+  <Sidebar ref="sidebar" />
+  <div class="map-wrap" :class="{sidebarIsOpen: sidebarIsOpen}">
     <div class="map" ref="mapContainer"></div>
   </div>
 </template>
 
 <script setup>
 import {Map, MapStyle, config, LngLat, LngLatBounds, helpers, Popup} from '@maptiler/sdk';
-import { shallowRef, onMounted, onUnmounted, markRaw } from 'vue';
+import {shallowRef, onMounted, onUnmounted, markRaw, useTemplateRef, ref} from 'vue';
 import '@maptiler/sdk/dist/maptiler-sdk.css';
+import Sidebar from "@/components/Sidebar.vue";
+let sidebarIsOpen = ref(false)
+
+function openSidebar()
+{
+  sidebarIsOpen.value = true;
+}
+
+function closeSidebar()
+{
+  sidebarIsOpen.value = false;
+}
+
 
 const mapContainer = shallowRef(null);
 let map = null;
@@ -78,17 +92,7 @@ onMounted(() => {
       const coordinates = e.features[0].geometry.coordinates.slice();
       const description = e.features[0].properties.description;
 
-      // Ensure that if the map is zoomed out such that multiple
-      // copies of the feature are visible, the popup appears
-      // over the copy being pointed to.
-      while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-        coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
-      }
-
-      new Popup()
-          .setLngLat(coordinates)
-          .setHTML(description)
-          .addTo(map);
+      openSidebar(e.features[0]);
     });
 
     // Change the cursor to a pointer when the mouse is over the places layer.
@@ -102,9 +106,9 @@ onMounted(() => {
     });
 })
 
-    onUnmounted(() => {
-      map.value?.remove();
-    })
+  onUnmounted(() => {
+    map.value?.remove();
+  })
 
 
 
@@ -114,8 +118,14 @@ onMounted(() => {
 <style scoped>
 .map-wrap {
   position: relative;
-  width: 100%;
+  width: 100%; /* (100% - sidebar width) */
+  float: right;
   height: calc(100vh); /* calculate height of the screen minus the heading */
+  transition: 0.5s;
+}
+
+.map-wrap.sidebarIsOpen {
+  width: 75%;
 }
 
 .map {
