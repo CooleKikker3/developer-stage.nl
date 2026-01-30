@@ -1,5 +1,5 @@
 <template>
-  <Sidebar ref="sidebar" />
+  <Sidebar @closeSidebar="closeSidebar" ref="sidebar" :isOpen="sidebarIsOpen" />
   <div class="map-wrap" :class="{sidebarIsOpen: sidebarIsOpen}">
     <div class="map" ref="mapContainer"></div>
   </div>

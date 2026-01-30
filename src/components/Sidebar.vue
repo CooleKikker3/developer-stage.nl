@@ -1,11 +1,14 @@
 <script setup>
-import {onMounted, ref} from "vue";
-let sidebarIsOpen = defineModel()
+import {onMounted, defineProps, defineEmits} from "vue";
+
+const emit = defineEmits(['closeSidebar'])
+let props = defineProps({isOpen:Boolean});
+
 </script>
 
 <template>
-  <div class="sidebar" :class="{open: sidebarIsOpen}">
-    <div class="close_button" @click="close">
+  <div class="sidebar" :class="{open: props.isOpen}">
+    <div class="close_button" @click="$emit('closeSidebar')">
       x
     </div>
   </div>
