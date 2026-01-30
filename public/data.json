@@ -4,7 +4,40 @@
     {
       "type": "Feature",
       "properties" : {
-        "description": "Groentje"
+        "name": "Sitix Software Group",
+        "description": "Bij Sitix Software Group bouwen we B2B software voor grote bedrijven",
+        "address": [
+          {
+            "name": "Hoofdvestiging",
+            "address_line_1": "Vondellaan",
+            "address_line_2": "",
+            "zip_code": "BlaBla",
+            "city": "Utrecht"
+          },
+          {
+            "name": "2e Vestiging",
+            "address_line_1": "Wilhelminastraat 7",
+            "address_line_2": "",
+            "zip_code": "2162KH",
+            "city": "Utrecht"
+          }
+        ],
+        "general_contact": {
+          "phone_1": "06-26869897",
+          "phone_2": "",
+          "email": "info@glu.nl",
+          "linkedin": "https://linkedin.com/",
+          "instagram": "https://instagram.com/",
+          "website": "https://glu.nl/",
+          "facebook": "https://facebook.com"
+        },
+        "contact_persons": [
+          {
+            "name": "Coen Vink",
+            "phone": "06-26869897",
+            "email": "covink@glu.nl"
+          }
+        ]
       },
       "geometry": {
         "type": "Point",
@@ -13,6 +46,10 @@
     },
     {
       "type": "Feature",
+      "properties" : {
+        "name": "Grafisch Lyceum Utrecht",
+        "description": "Het Grafisch Lyceum in Utrecht is een vakschool voor webdevelopers"
+      },
       "geometry": {
         "type": "Point",
         "coordinates": [5.02142, 52.090737]

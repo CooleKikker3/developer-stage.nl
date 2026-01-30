@@ -1,8 +1,17 @@
 <script setup>
-import {onMounted, defineProps, defineEmits} from "vue";
+import {onMounted, defineProps, defineEmits, defineExpose, ref} from "vue";
 
 const emit = defineEmits(['closeSidebar'])
 let props = defineProps({isOpen:Boolean});
+defineExpose({fillData})
+
+let name= ref("");
+let description = ref("")
+function fillData(data)
+{
+  name.value = data.properties.name;
+  description.value = data.properties.description;
+}
 
 </script>
 
@@ -11,6 +20,9 @@ let props = defineProps({isOpen:Boolean});
     <div class="close_button" @click="$emit('closeSidebar')">
       x
     </div>
+    <h2 v-text="name"></h2>
+    <p v-text="description"></p>
+
   </div>
 </template>
 
@@ -38,6 +50,28 @@ let props = defineProps({isOpen:Boolean});
     float: right;
     cursor: pointer;
     margin: 15px;
+    width: 100%;
+    text-align: right;
     font-size: 30px;
+  }
+
+  .sidebar h2
+  {
+    position: relative;
+    left: 0;
+    cursor: pointer;
+    margin: 15px;
+    color: white;
+    font-size: 20px;
+  }
+
+  .sidebar p
+  {
+    position: relative;
+    left: 0;
+    cursor: pointer;
+    margin: 15px;
+    color: white;
+    font-size: 10px;
   }
 </style>

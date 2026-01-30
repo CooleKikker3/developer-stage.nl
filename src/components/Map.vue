@@ -11,11 +11,13 @@ import {shallowRef, onMounted, onUnmounted, markRaw, useTemplateRef, ref} from '
 import '@maptiler/sdk/dist/maptiler-sdk.css';
 import Sidebar from "@/components/Sidebar.vue";
 let sidebarIsOpen = ref(false)
+const sidebar = ref(null);
 
-function openSidebar()
-{
-  sidebarIsOpen.value = true;
+function openSidebar(data) {
+  sidebar.value.fillData(data);
+  sidebarIsOpen.value = true
 }
+
 
 function closeSidebar()
 {
@@ -89,9 +91,6 @@ onMounted(() => {
 
 
     map.on('click', 'unclustered-point', function (e) {
-      const coordinates = e.features[0].geometry.coordinates.slice();
-      const description = e.features[0].properties.description;
-
       openSidebar(e.features[0]);
     });
 
