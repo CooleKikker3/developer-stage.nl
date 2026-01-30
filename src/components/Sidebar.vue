@@ -18,9 +18,9 @@ function fillData(data)
   contactOpen.value = false;
   name.value = data.properties.name;
   description.value = data.properties.description;
-  general_contact.value = JSON.parse(data.properties.general_contact)
-  address.value = JSON.parse(data.properties.address)
-  contact_persons.value = JSON.parse(data.properties.contact_persons)
+  general_contact.value = data.properties.general_contact ? JSON.parse(data.properties.general_contact) : []
+  address.value = data.properties.address ? JSON.parse(data.properties.address) : data.properties.address
+  contact_persons.value = data.properties.contact_persons ? JSON.parse(data.properties.contact_persons) : []
 }
 
 function toggleContact()
