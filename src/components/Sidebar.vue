@@ -3,15 +3,37 @@ import {onMounted, defineProps, defineEmits, defineExpose, ref} from "vue";
 
 const emit = defineEmits(['closeSidebar'])
 let props = defineProps({isOpen:Boolean});
+
+const contactOpen = ref(false);
 defineExpose({fillData})
 
 let name= ref("");
 let description = ref("")
+let general_contact = ref([]);
+let contact_persons = ref([]);
+let address = ref([]);
+
 function fillData(data)
 {
+  contactOpen.value = false;
   name.value = data.properties.name;
   description.value = data.properties.description;
+  general_contact.value = JSON.parse(data.properties.general_contact)
+  address.value = JSON.parse(data.properties.address)
+  contact_persons.value = JSON.parse(data.properties.contact_persons)
 }
+
+function toggleContact()
+{
+    contactOpen.value = !contactOpen.value;
+
+    if(contactOpen.value == true)
+    {
+      // Data vullen
+    }
+}
+
+
 
 </script>
 
@@ -22,6 +44,13 @@ function fillData(data)
     </div>
     <h2 v-text="name"></h2>
     <p v-text="description"></p>
+
+    <div class="contact" :class="{open: contactOpen}">
+
+    </div>
+    <div class="accordion" @click="toggleContact">
+      Contactgegevens <i class="bi" :class="contactOpen ? 'bi-chevron-up' : 'bi-chevron-left'"></i>
+    </div>
 
   </div>
 </template>
@@ -36,6 +65,8 @@ function fillData(data)
     background-color: black;
     z-index: 1000;
     transition: 0.5s;
+    overflow: hidden;
+    overflow-y: scroll;
   }
 
   .sidebar.open
@@ -53,6 +84,25 @@ function fillData(data)
     width: 100%;
     text-align: right;
     font-size: 30px;
+  }
+
+  .sidebar .accordion
+  {
+    bottom: 0;
+    width: calc(100% - 60px);
+    position: absolute;
+    border-top: 1px solid #e3e3e3;
+    color: white;
+    font-size: 15px;
+    height: 21px;
+    padding: 15px 30px;
+    cursor: pointer;
+    z-index: 1000;
+  }
+
+  .accordion i
+  {
+    float: right;
   }
 
   .sidebar h2
@@ -74,4 +124,27 @@ function fillData(data)
     color: white;
     font-size: 10px;
   }
+
+
+  .contact
+  {
+    position: absolute;
+    width: 100%;
+    height: calc(100vh - 51px);
+    background: red;
+    top: 0;
+    transition: .5s;
+    transform: translateY(100vh);
+    z-index: 10;
+    opacity: 0;
+    display: none;
+  }
+
+  .contact.open
+  {
+    opacity: 1;
+    display: block;
+    transform: translateY(0);
+  }
+
 </style>

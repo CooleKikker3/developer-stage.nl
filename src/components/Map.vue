@@ -13,6 +13,7 @@ import Sidebar from "@/components/Sidebar.vue";
 let sidebarIsOpen = ref(false)
 const sidebar = ref(null);
 
+
 function openSidebar(data) {
   sidebar.value.fillData(data);
   sidebarIsOpen.value = true
