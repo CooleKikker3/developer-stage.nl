@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#111111">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- seo:head -->
+    <title>Stage software development zoeken op de kaart | developer-stage.nl</title>
+    <meta name="description" content="Vind je stage als developer: alle stagevacatures voor studenten Software Development (MBO, HBO en WO) op één interactieve kaart. Met de hand gecontroleerd, met reistijd en direct solliciteren.">
+
+    <!-- Delen op social media / WhatsApp / LinkedIn -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="developer-stage.nl">
+    <meta property="og:locale" content="nl_NL">
+    <meta property="og:title" content="Stage software development zoeken op de kaart">
+    <meta property="og:description" content="Alle stagevacatures voor studenten Software Development op één interactieve kaart. Met de hand gecontroleerd.">
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Voor zoekmachines: de site en de zoekfunctie (?q=...) van de kaart -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "developer-stage.nl",
+        "url": "/",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+    <!-- /seo:head -->
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- Wat zoekmachines zien voordat de kaart laadt. Op /bedrijven/..., /vacatures/... en /stages/...
+           zet Laravel hier de gegevens van die pagina neer (dezelfde als in de zijbalk van de kaart). -->
+      <!-- seo:body -->
+      <main style="max-width: 720px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif;">
+        <h1>Stages software development op de kaart</h1>
+        <p>Alle stagevacatures voor studenten Software Development (MBO, HBO en WO), met de hand gecontroleerd.</p>
+        <ul>
+          <li><a href="/stages">Alle stages per plaats, techniek en opleidingsniveau</a></li>
+          <li><a href="/stages/afstudeerstage">Afstudeerstages</a></li>
+          <li><a href="/stages/meewerkstage">Meewerkstages</a></li>
+        </ul>
+      </main>
+      <!-- /seo:body -->
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

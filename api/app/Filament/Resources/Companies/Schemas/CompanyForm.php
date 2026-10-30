@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Filament\Resources\Companies\Schemas;
+
+use App\Filament\Schemas\AddressFields;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+/**
+ * Bedrijfsgegevens (tabblad "Profiel"). Vacatures en contactpersonen hebben een eigen tabblad.
+ * Wordt gebruikt in het beheerpaneel én in het bedrijfsportaal.
+ */
+class CompanyForm
+{
+    /**
+     * @param  bool  $forCompany  true in het bedrijfsportaal: slug en KvK-nummer kan het bedrijf niet wijzigen
+     */
+    public static function configure(Schema $schema, bool $forCompany = false): Schema
+    {
+        return $schema
+            ->columns(1)
+            ->components([
+                Section::make('Bedrijf')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')->label('Naam')->required()->maxLength(255),
+                        TextInput::make('slug')
+                            ->label('Slug (voor deelbare link)')
+                            ->helperText('Laat leeg om automatisch uit de naam te maken.')
+                            ->unique(ignoreRecord: true)
+                            ->alphaDash()
+                            ->hidden($forCompany),
+                        TextInput::make('kvk_number')
+                            ->label('KvK-nummer')
+                            ->length(8)
+                            ->numeric()
+                            ->hidden($forCompany),
+                        Textarea::make('description')->label('Beschrijving')->rows(4)->columnSpanFull(),
+                    ]),
+
+                Section::make('Vestigingen')
+                    ->description('Elke vestiging is een stip op de kaart. Straat, huisnummer en postcode zijn genoeg: de plaats en de plek op de kaart zoeken we zelf op.')
+                    ->collapsible()
+                    ->schema([
+                        Repeater::make('addresses')
+                            ->hiddenLabel()
+                            ->relationship()
+                            ->columns(2)
+                            ->minItems(1)
+                            ->defaultItems(1)
+                            ->addActionLabel('Vestiging toevoegen')
+                            // "Hoofdvestiging (Utrecht)", maar niet "Kantoor Utrecht (Utrecht)"
+                            ->itemLabel(fn (array $state) => collect([$state['name'] ?? null, $state['city'] ?? null])
+                                ->filter()->unique()
+                                ->reject(fn ($city, $key) => $key === 1 && str_contains($state['name'] ?? '', $city))
+                                ->pipe(fn ($parts) => $parts->count() === 2 ? "{$parts[0]} ({$parts[1]})" : $parts->first()))
+                            ->schema(AddressFields::schema()),
+                    ]),
+
+                Section::make('Algemene contactgegevens')
+                    ->columns(2)
+                    ->collapsible()
+                    ->schema([
+                        TextInput::make('phone_1')->label('Telefoon')->tel(),
+                        TextInput::make('phone_2')->label('Telefoon 2')->tel(),
+                        TextInput::make('email')->label('E-mail')->email(),
+                        TextInput::make('website')->url(),
+                        TextInput::make('linkedin')->label('LinkedIn')->url(),
+                        TextInput::make('instagram')->url(),
+                        TextInput::make('facebook')->url(),
+                    ]),
+
+            ]);
+    }
+}
