@@ -21,7 +21,7 @@ import ChecksModal from '@/components/ChecksModal.vue';
 import LegalModal from '@/components/LegalModal.vue';
 import DeleteAccountModal from '@/components/DeleteAccountModal.vue';
 import VerifyEmailBanner from '@/components/VerifyEmailBanner.vue';
-import { legal, openLegal } from '@/legal';
+import { legal, openLegal, loadSite } from '@/legal';
 import { auth } from '@/auth';
 import { pass, requirePass, handleReturn } from '@/pass';
 
@@ -290,6 +290,7 @@ onMounted(async () => {
   if (passwordReset.value) writeUrl(urlState());
   // Daarna: terug van het betalen van de Stagepas?
   restoreSession().then(handleReturn);
+  loadSite();
 
   try {
     const { data } = await api('/companies');

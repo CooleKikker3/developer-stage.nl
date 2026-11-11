@@ -59,7 +59,7 @@ Dit is een Laravel-project (soort C in `VPS.md`) met een kaart die je op de serv
    | AAAA | `developer-stage.nl` | `2a02:2479:13:7700::1` | uit, later **aan** |
    | A | `www` | `217.154.118.71` | uit, later **aan** |
    | AAAA | `www` | `2a02:2479:13:7700::1` | uit, later **aan** |
-   | TXT / CNAME | voor je maildienst (SPF, DKIM, DMARC) | volgens je maildienst | altijd **uit** |
+   | TXT / CNAME | voor Brevo (zie "E-mail via Brevo" in stap 4) | wat Brevo aangeeft | altijd **uit** |
 
 Controleer met `nslookup developer-stage.nl`.
 
@@ -105,13 +105,28 @@ sudo -u www-data php artisan optimize
 | Sleutel | Wat | Waar haal je het |
 |---|---|---|
 | `APP_KEY` | Wordt door `key:generate` gevuld | **Bewaar een kopie veilig** (wachtwoordmanager). Kwijt = iedereen moet opnieuw inloggen |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP-gegevens | Je mailprovider (bijv. Postmark, Brevo, Mailgun) |
-| `MAIL_FROM_ADDRESS` | Afzender, standaard `noreply@developer-stage.nl` | Moet een adres zijn dat je provider mag versturen (SPF/DKIM) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP-gegevens | Brevo, zie hieronder |
+| `MAIL_FROM_ADDRESS` | Afzender, standaard `noreply@developer-stage.nl` | Moet in Brevo als afzender staan, zie hieronder |
 | `MAPTILER_KEY` | Adressen omzetten naar coördinaten | cloud.maptiler.com → API keys |
-| `MOLLIE_KEY` | Betalingen. Begin met `test_...`, bij de livegang `live_...` | mollie.com → Developers → API-keys |
-| `ANTHROPIC_API_KEY` | Brief- en CV-check | console.anthropic.com → API keys |
-| `SITE_KVK`, `SITE_VAT_NUMBER`, `SITE_ADDRESS`, `SITE_EMAIL` | Je bedrijfsgegevens (wettelijk verplicht, Mollie vraagt erom) | KVK-uittreksel en btw-nummer van de Belastingdienst |
+| `SITE_EMAIL` | Contactadres in Voorwaarden, Privacy en Contact (ook zonder KvK verplicht te vullen) | Je eigen adres, bijv. `info@developer-stage.nl` |
 | `DEVELOPMENT_ALLOWED_IPS` | Jouw IP-adres, zodat jij de site ziet terwijl de rest "Coming Soon" krijgt | https://api.ipify.org |
+
+### Stagepas: eerst zonder verkoop
+
+`STAGEPAS_ENABLED=false` (standaard in `.env.example`): er wordt niets verkocht. Reviews, reistijd-kaart en
+stage-alerts zijn gratis voor ingelogde gebruikers; de brief- en CV-check staat uit. Zo kan de site live zonder
+KvK-inschrijving. `MOLLIE_KEY`, `ANTHROPIC_API_KEY` en `SITE_KVK`, `SITE_VAT_NUMBER`, `SITE_ADDRESS` mogen dan leeg blijven.
+
+Zodra je de Stagepas gaat verkopen:
+
+| Sleutel | Wat | Waar haal je het |
+|---|---|---|
+| `STAGEPAS_ENABLED` | Op `true` | |
+| `MOLLIE_KEY` | Betalingen. Begin met `test_...`, daarna `live_...` | mollie.com → Developers → API-keys |
+| `ANTHROPIC_API_KEY` | Brief- en CV-check | console.anthropic.com → API keys |
+| `SITE_KVK`, `SITE_VAT_NUMBER`, `SITE_ADDRESS` | Je bedrijfsgegevens (wettelijk verplicht bij verkoop, Mollie vraagt erom) | KVK-uittreksel en btw-nummer van de Belastingdienst |
+
+Daarna `sudo -u www-data php artisan optimize`. Controleer ook de checklist voor Mollie en Anthropic in stap 13.
 
 Optioneel:
 
@@ -136,6 +151,39 @@ Al goed ingesteld, alleen aanpassen als je weet waarom:
 | `QUEUE_CONNECTION` | `sync` | Mails gaan direct de deur uit, geen wachtrij-verwerker nodig |
 
 Na **elke** wijziging in `.env`: `sudo -u www-data php artisan optimize`.
+
+### E-mail via Brevo
+
+Brevo (brevo.com) verstuurt de mail; gratis tot 300 mails per dag. De server zelf verstuurt niets.
+
+1. **Account maken** op brevo.com. Brevo vraagt een paar bedrijfsgegevens en controleert je account soms
+   eerst; mail versturen werkt pas daarna.
+2. **Domein bevestigen:** rechtsboven je naam → **Senders, Domains & Dedicated IPs** → **Domains** →
+   **Add a domain** → `developer-stage.nl`. Brevo toont nu een paar DNS-records (een `brevo-code`-TXT,
+   DKIM en DMARC). Zet ze precies zo in Cloudflare onder **DNS**, met de proxy **uit** (grijs). Brevo kan
+   dit ook automatisch doen als je kiest voor *Authenticate with Cloudflare*. Klik daarna op
+   **Authenticate**; het kan even duren voordat Brevo de records ziet.
+3. **Afzender toevoegen:** **Senders** → **Add a sender** → naam `developer-stage.nl`, adres
+   `noreply@developer-stage.nl`. Met een bevestigd domein hoef je dat adres niet apart te bevestigen.
+4. **SMTP-sleutel maken:** rechtsboven je naam → **SMTP & API** → tabblad **SMTP** →
+   **Generate a new SMTP key**. Noem hem `developer-stage server`. Je ziet de sleutel maar één keer.
+5. **In `.env`:**
+
+   ```
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp-relay.brevo.com
+   MAIL_PORT=587
+   MAIL_USERNAME=           # de "Login" op het tabblad SMTP (eindigt op @smtp-brevo.com)
+   MAIL_PASSWORD=           # de SMTP-sleutel uit stap 4
+   MAIL_FROM_ADDRESS="noreply@developer-stage.nl"
+   ```
+
+   Daarna `sudo -u www-data php artisan optimize`.
+6. **Testen:** vraag op de kaart "Wachtwoord vergeten" aan voor je eigen account. Komt er niets aan, kijk dan
+   in Brevo onder **Transactional → Logs** en in `storage/logs/laravel.log`.
+
+Houd bij Brevo `MAIL_USERNAME` (de SMTP-login) en je inlog-e-mailadres uit elkaar; met je gewone wachtwoord
+werkt SMTP niet.
 
 > **MapTiler-sleutel beveiligen:** de sleutel staat ook in de kaart en is dus zichtbaar. Stel in het
 > MapTiler-dashboard in dat hij alleen werkt vanaf `developer-stage.nl`.
@@ -426,9 +474,9 @@ Haal af en toe een kopie naar je eigen computer, samen met een kopie van `.env` 
 - [ ] Proefronde uit stap 10 helemaal gelukt
 - [ ] Teksten in Voorwaarden en Privacy (`web/src/legal.js`) laten nakijken
 - [ ] In het beheer staan geen demobedrijven (adressen met `.example`)
-- [ ] `MOLLIE_KEY` op de `live_...`-sleutel; in Mollie staat het websiteprofiel op `https://developer-stage.nl`
-      en is het geverifieerd
-- [ ] Uitgavenlimiet ingesteld bij Anthropic (console.anthropic.com) en, als je hem gebruikt, Google Cloud
+- [ ] Alleen met `STAGEPAS_ENABLED=true`: `MOLLIE_KEY` op de `live_...`-sleutel; in Mollie staat het websiteprofiel
+      op `https://developer-stage.nl` en is het geverifieerd
+- [ ] Uitgavenlimiet ingesteld bij Anthropic (alleen met `STAGEPAS_ENABLED=true`) en, als je hem gebruikt, Google Cloud
 - [ ] MapTiler-sleutel beperkt tot `developer-stage.nl`
 - [ ] SPF, DKIM en DMARC staan goed (anders komen sollicitaties bij bedrijven in de spam)
 - [ ] Back-up heeft minstens één keer gedraaid (`ls /var/backups/developer-stage`)

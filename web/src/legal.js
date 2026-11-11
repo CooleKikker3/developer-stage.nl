@@ -12,11 +12,15 @@ export const legal = reactive({
 export async function openLegal(tab = 'terms') {
   legal.tab = tab;
   legal.open = true;
-  if (!legal.site) {
-    try {
-      legal.site = (await api('/site')).data;
-    } catch {
-      legal.site = {};
-    }
+  await loadSite();
+}
+
+// Ook bij het opstarten geladen: daar staat in of de Stagepas verkocht wordt (pass.js)
+export async function loadSite() {
+  if (legal.site) return;
+  try {
+    legal.site = (await api('/site')).data;
+  } catch {
+    legal.site = {};
   }
 }

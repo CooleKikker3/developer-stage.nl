@@ -56,6 +56,7 @@ class LetterCheckController extends Controller
 
     public function store(Request $request, Vacancy $vacancy, LetterReviewer $reviewer)
     {
+        abort_unless(config('services.stagepas.enabled'), 404); // kost AI-geld: alleen als de pas verkocht wordt
         abort_unless($request->user()->hasPass(), 403, 'De brief- en CV-check hoort bij de Stagepas.');
         abort_unless($vacancy->is_active, 404);
 

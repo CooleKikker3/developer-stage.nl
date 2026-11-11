@@ -62,12 +62,13 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * Heeft deze gebruiker de Stagepas? Beheerders altijd (om alles te kunnen controleren).
+     * Heeft deze gebruiker de Stagepas? Beheerders altijd (om alles te kunnen controleren), en iedereen
+     * zolang de Stagepas niet verkocht wordt (STAGEPAS_ENABLED=false).
      * pass_purchased_at staat bewust niet in $fillable: alleen een betaalde betaling zet hem.
      */
     public function hasPass(): bool
     {
-        return $this->is_admin || $this->pass_purchased_at !== null;
+        return ! config('services.stagepas.enabled') || $this->is_admin || $this->pass_purchased_at !== null;
     }
 
     /**

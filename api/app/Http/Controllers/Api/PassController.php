@@ -22,6 +22,7 @@ class PassController extends Controller
 {
     public function checkout(Request $request, Mollie $mollie)
     {
+        abort_unless(config('services.stagepas.enabled'), 404);
         $user = $request->user();
         abort_if($user->isCompanyAccount(), 403, 'De Stagepas is voor studenten.');
 

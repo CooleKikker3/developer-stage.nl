@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { travel, setOriginFromAddress, setOriginFromDevice, clearOrigin } from '@/travel';
 import { TRAVEL_MODES } from '@/labels';
 import { auth } from '@/auth';
-import { requirePass } from '@/pass';
+import { requirePass, passEnabled } from '@/pass';
 
 const emit = defineEmits(['login-required']);
 
@@ -90,7 +90,7 @@ function remove() {
     <button v-if="travel.origin && !editing" class="area-toggle" :class="{ on: travel.showArea }" :aria-pressed="travel.showArea" @click="toggleArea">
       <i class="bi bi-bullseye"></i>
       <span>{{ travel.showArea ? 'Reistijd-kaart verbergen' : 'Toon wat je binnen 15, 30 en 45 min bereikt' }}</span>
-      <small v-if="!auth.user?.has_pass"><i class="bi bi-stars"></i> Stagepas</small>
+      <small v-if="passEnabled && !auth.user?.has_pass"><i class="bi bi-stars"></i> Stagepas</small>
     </button>
     <div v-if="travel.showArea && travel.area" class="legend">
       <span><i class="dot d15"></i> 15 min</span>

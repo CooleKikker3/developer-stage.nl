@@ -56,6 +56,9 @@ return [
     ],
 
     'stagepas' => [
+        // false = (nog) niet verkopen: de pasfuncties zijn gratis voor ingelogde gebruikers, behalve de
+        // brief- en CV-check (kost AI-geld). Zolang er geen KvK-inschrijving en live Mollie-sleutel is.
+        'enabled' => (bool) env('STAGEPAS_ENABLED', true),
         'price' => env('STAGEPAS_PRICE', '10.00'), // in euro, inclusief btw
         // Extra brief- en CV-checks bijkopen als je ze op hebt
         'bundle_size' => (int) env('CHECK_BUNDLE_SIZE', 10),

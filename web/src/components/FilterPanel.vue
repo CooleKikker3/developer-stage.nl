@@ -4,6 +4,7 @@ import { VACANCY_TYPES, START_PERIODS, WORK_MODES, TRAVEL_MODES } from '@/labels
 import { travel } from '@/travel';
 import { emptyFilters } from '@/urlState';
 import { auth } from '@/auth';
+import { passEnabled } from '@/pass';
 
 const filters = defineModel({ type: Object, required: true });
 const props = defineProps({
@@ -199,7 +200,7 @@ function reset() {
       </button>
       <button v-if="!auth.user?.is_company" class="alert-button" @click="emit('save-alert')">
         <i class="bi bi-bell"></i> Mail mij nieuwe stages met deze filters
-        <small v-if="!auth.user?.has_pass"><i class="bi bi-stars"></i> Stagepas</small>
+        <small v-if="passEnabled && !auth.user?.has_pass"><i class="bi bi-stars"></i> Stagepas</small>
       </button>
     </footer>
   </section>

@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue';
 import { auth, logout } from '@/auth';
 import { applications } from '@/applications';
-import { openPass } from '@/pass';
+import { openPass, passEnabled } from '@/pass';
 import { openLegal } from '@/legal';
 
 const emit = defineEmits(['login', 'open-my-internships', 'post-vacancy', 'open-alerts', 'open-checks', 'delete-account']);
@@ -57,11 +57,13 @@ async function onLogout() {
             <i class="bi bi-bookmark-heart"></i> Mijn stages<template v-if="savedCount"> ({{ savedCount }})</template>
           </button>
           <template v-if="!auth.user.is_company">
-            <div v-if="auth.user.has_pass" class="pass-owned"><i class="bi bi-patch-check-fill"></i> Je hebt de Stagepas</div>
-            <button v-else class="pass-buy" @click="menuOpen = false; openPass()">
-              <i class="bi bi-stars"></i> Stagepas: meer uit je zoektocht
-            </button>
-            <button v-if="auth.user.has_pass" @click="menuOpen = false; emit('open-checks')">
+            <template v-if="passEnabled">
+              <div v-if="auth.user.has_pass" class="pass-owned"><i class="bi bi-patch-check-fill"></i> Je hebt de Stagepas</div>
+              <button v-else class="pass-buy" @click="menuOpen = false; openPass()">
+                <i class="bi bi-stars"></i> Stagepas: meer uit je zoektocht
+              </button>
+            </template>
+            <button v-if="passEnabled && auth.user.has_pass" @click="menuOpen = false; emit('open-checks')">
               <i class="bi bi-file-earmark-check"></i> Mijn brief- en CV-checks
             </button>
             <button @click="menuOpen = false; emit('open-alerts')"><i class="bi bi-bell"></i> Stage-alerts</button>

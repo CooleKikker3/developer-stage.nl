@@ -1,6 +1,7 @@
 import { reactive, computed } from 'vue';
 import { api } from '@/api';
 import { auth } from '@/auth';
+import { legal } from '@/legal';
 
 // De Stagepas: eenmalig kopen via Mollie. Functies die erbij horen roepen requirePass() aan;
 // zonder pas opent dan het koopscherm (StagePassModal).
@@ -17,6 +18,10 @@ export const pass = reactive({
 });
 
 export const hasPass = computed(() => Boolean(auth.user?.has_pass));
+
+// STAGEPAS_ENABLED in api/.env. Uit = niets te koop: de pasfuncties zijn gratis na inloggen
+// (de API geeft dan iedereen has_pass), de brief- en CV-check is verborgen.
+export const passEnabled = computed(() => legal.site?.stagepas_enabled !== false);
 
 // true = de student mag verder; false = het koopscherm is geopend
 export function requirePass(reason) {

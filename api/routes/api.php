@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/companies', [CompanyController::class, 'index']);
 Route::get('/site', fn () => ['data' => [
     ...collect(config('site'))->only(['company_name', 'kvk', 'vat_number', 'address', 'email']),
-    'pass_price' => config('services.stagepas.price'),
+    'stagepas_enabled' => config('services.stagepas.enabled'),
+    'pass_price' =>config('services.stagepas.price'),
     'checks_per_pass' => config('services.anthropic.checks_per_pass'),
     'bundle' => ['size' => config('services.stagepas.bundle_size'), 'price' => config('services.stagepas.bundle_price')],
 ]]);

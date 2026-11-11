@@ -3,12 +3,18 @@ import { ref, reactive, computed, watch } from 'vue';
 import { api, ApiError } from '@/api';
 import { auth } from '@/auth';
 import { timeAgo } from '@/format';
-import { openPass } from '@/pass';
+import { openPass, passEnabled } from '@/pass';
 
 const props = defineProps({
   company: { type: Object, required: true },
 });
 const emit = defineEmits(['login-required']);
+
+// Zonder verkochte Stagepas zijn de reviews gratis na inloggen
+function unlock() {
+  if (passEnabled.value) openPass('reviews');
+  else emit('login-required');
+}
 
 const reviews = ref([]);
 const loading = ref(false);
@@ -143,11 +149,11 @@ async function remove() {
     <p v-if="loading" class="hint">Reviews laden…</p>
     <p v-else-if="!reviews.length" class="hint">Nog geen reviews. Heb jij hier stage gelopen? Deel je ervaring!</p>
 
-    <button v-if="lockedCount" class="unlock" @click="openPass('reviews')">
+    <button v-if="lockedCount" class="unlock" @click="unlock">
       <i class="bi bi-unlock"></i>
       <span>
         <strong>Lees wat stagiairs écht schreven</strong>
-        {{ lockedCount === 1 ? 'Deze review is' : `Deze ${lockedCount} reviews zijn` }} volledig te lezen met de Stagepas.
+        {{ lockedCount === 1 ? 'Deze review is' : `Deze ${lockedCount} reviews zijn` }} volledig te lezen {{ passEnabled ? 'met de Stagepas' : 'als je inlogt' }}.
       </span>
     </button>
 
@@ -158,9 +164,9 @@ async function remove() {
         </span>
         <strong>{{ review.title }}</strong>
       </div>
-      <p v-if="review.locked" class="locked-text" aria-label="Tekst alleen met de Stagepas">
+      <p v-if="review.locked" class="locked-text" :aria-label="passEnabled ? 'Tekst alleen met de Stagepas' : 'Tekst alleen na inloggen'">
         <span>Deze stagiair vertelt over de begeleiding, wat er geleerd is en hoe de sfeer in het team was.</span>
-        <button class="link" @click="openPass('reviews')"><i class="bi bi-lock-fill"></i> Lees met de Stagepas</button>
+        <button class="link" @click="unlock"><i class="bi bi-lock-fill"></i> {{ passEnabled ? 'Lees met de Stagepas' : 'Log in om te lezen' }}</button>
       </p>
       <p v-else>{{ review.body }}</p>
       <small>

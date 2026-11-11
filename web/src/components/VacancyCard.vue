@@ -8,7 +8,7 @@ import { shareUrl } from '@/urlState';
 import { timeAgo, formatDate } from '@/format';
 import ApplyModal from '@/components/ApplyModal.vue';
 import LetterCheckModal from '@/components/LetterCheckModal.vue';
-import { requirePass } from '@/pass';
+import { requirePass, passEnabled } from '@/pass';
 
 const props = defineProps({
   vacancy: { type: Object, required: true },
@@ -183,7 +183,7 @@ async function share() {
         <i class="bi bi-box-arrow-up-right"></i>
       </a>
 
-      <button v-if="!auth.user?.is_company" type="button" class="check-link" @click="openCheck">
+      <button v-if="passEnabled && !auth.user?.is_company" type="button" class="check-link" @click="openCheck">
         <i class="bi bi-file-earmark-check"></i>
         <span>Check je brief en CV voor deze vacature</span>
         <small v-if="!auth.user?.has_pass"><i class="bi bi-stars"></i> Stagepas</small>

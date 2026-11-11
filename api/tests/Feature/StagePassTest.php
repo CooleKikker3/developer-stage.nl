@@ -72,6 +72,18 @@ class StagePassTest extends TestCase
         $this->postJson('/api/pass/checkout', ['waive_withdrawal' => true])->assertStatus(409); // al gekocht
     }
 
+    public function test_without_selling_the_pass_its_features_are_free_except_the_letter_check(): void
+    {
+        config(['services.stagepas.enabled' => false]);
+        $vacancy = Vacancy::factory()->create();
+        $student = $this->student();
+
+        $this->assertTrue($student->hasPass());
+        $this->getJson('/api/site')->assertJsonPath('data.stagepas_enabled', false);
+        $this->postJson('/api/pass/checkout', ['waive_withdrawal' => true])->assertNotFound();
+        $this->postJson("/api/vacancies/{$vacancy->id}/letter-check", ['letter' => str_repeat('Motivatie. ', 20)])->assertNotFound();
+    }
+
     public function test_the_letter_check_needs_a_pass_and_works_once_a_day(): void
     {
         $vacancy = Vacancy::factory()->create();
