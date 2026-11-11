@@ -87,10 +87,11 @@ function remove() {
       <button class="link" aria-label="Vertrekpunt wissen" title="Wissen" @click="remove"><i class="bi bi-x-lg"></i></button>
     </div>
 
-    <button v-if="travel.origin && !editing" class="area-toggle" :class="{ on: travel.showArea }" :aria-pressed="travel.showArea" @click="toggleArea">
+    <button v-if="travel.origin && !editing" class="area-toggle" :class="{ on: travel.showArea }" role="switch" :aria-checked="travel.showArea" @click="toggleArea">
       <i class="bi bi-bullseye"></i>
-      <span>{{ travel.showArea ? 'Reistijd-kaart verbergen' : 'Toon wat je binnen 15, 30 en 45 min bereikt' }}</span>
+      <span class="text">Toon wat je binnen 15, 30 en 45 min bereikt</span>
       <small v-if="passEnabled && !auth.user?.has_pass"><i class="bi bi-stars"></i> Stagepas</small>
+      <span class="switch" aria-hidden="true"></span>
     </button>
     <div v-if="travel.showArea && travel.area" class="legend">
       <span><i class="dot d15"></i> 15 min</span>
@@ -122,18 +123,22 @@ function remove() {
   width: 100%;
   margin-top: 8px;
   padding: 8px 10px;
-  border: 1px dashed var(--border);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: none;
-  color: var(--text-soft);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: 13px;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 
+.area-toggle:hover {
+  border-color: var(--accent);
+}
+
 .area-toggle.on {
-  border-style: solid;
   border-color: var(--accent);
   background: var(--accent-soft);
 }
@@ -142,8 +147,40 @@ function remove() {
   color: var(--accent);
 }
 
-.area-toggle span {
+.area-toggle .text {
   flex: 1;
+}
+
+/* Aan/uit-schakelaar */
+.switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.15s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+
+.area-toggle.on .switch {
+  background: var(--accent);
+}
+
+.area-toggle.on .switch::after {
+  transform: translateX(14px);
 }
 
 .area-toggle small {
