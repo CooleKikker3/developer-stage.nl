@@ -43,12 +43,13 @@ class AlertController extends Controller
             'filters.workModes.*' => ['string', 'max:30'],
             'filters.companyTypes' => ['array'],
             'filters.companyTypes.*' => [Rule::enum(CompanyType::class)],
+            'filters.recognizedOnly' => ['boolean'],
             'filters.minAllowance' => ['integer', 'min:0', 'max:5000'],
             'filters.verification' => ['nullable', Rule::in(['', 'silver', 'gold'])],
         ]);
 
         // Alleen de filters die een alert kan gebruiken (reistijd hangt af van een vertrekpunt)
-        $filters = collect($data['filters'])->only(['tags', 'types', 'levels', 'periods', 'workModes', 'companyTypes', 'minAllowance', 'verification'])->all();
+        $filters = collect($data['filters'])->only(['tags', 'types', 'levels', 'periods', 'workModes', 'companyTypes', 'recognizedOnly', 'minAllowance', 'verification'])->all();
 
         $alert = $user->vacancyAlerts()->create([
             'name' => $data['name'],

@@ -6,7 +6,7 @@ import ReportDialog from '@/components/ReportDialog.vue';
 import { auth } from '@/auth';
 import { shareUrl } from '@/urlState';
 import { travel, fastestTo, formatMinutes } from '@/travel';
-import { TRAVEL_MODES, COMPANY_TYPES } from '@/labels';
+import { TRAVEL_MODES, COMPANY_TYPES, VACANCY_TYPES } from '@/labels';
 
 const props = defineProps({
   company: { type: Object, default: null },
@@ -165,6 +165,9 @@ function telLink(phone) {
             <i class="bi" :class="shown.company_type === 'software_company' ? 'bi-code-slash' : 'bi-building'"></i>
             {{ COMPANY_TYPES[shown.company_type] }}
           </li>
+          <li v-if="shown.recognized_training_company" class="company-type" title="Erkend door SBB: mbo-studenten kunnen hier hun stage (BPV) lopen">
+            <i class="bi bi-patch-check-fill"></i> Erkend leerbedrijf
+          </li>
           <li v-if="shown.rating.count">
             <button class="fact-link" @click="tab = 'reviews'">
               <i class="bi bi-star-fill star"></i>
@@ -265,6 +268,16 @@ function telLink(phone) {
                 @login-required="emit('login-required')"
               />
             </div>
+          </template>
+
+          <template v-if="shown.past_vacancies?.length">
+            <h3>Eerdere vacatures <span class="count">{{ shown.past_vacancies.length }}</span></h3>
+            <ul class="past">
+              <li v-for="vacancy in shown.past_vacancies" :key="vacancy.id">
+                <span>{{ vacancy.title }}</span>
+                <small>{{ VACANCY_TYPES[vacancy.type] }} · {{ vacancy.year }}</small>
+              </li>
+            </ul>
           </template>
         </template>
 
@@ -703,6 +716,29 @@ h3 {
 /* Vacatures die niet bij je filters passen wat minder opvallend */
 .others :deep(.vacancy:not(.open)) {
   opacity: 0.6;
+}
+
+/* Eerdere vacatures: alleen titel, soort en jaar */
+.past {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.past li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.past small {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .list {

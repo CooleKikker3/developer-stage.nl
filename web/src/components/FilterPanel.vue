@@ -159,6 +159,21 @@ function reset() {
       </fieldset>
 
       <fieldset>
+        <legend>Erkend leerbedrijf</legend>
+        <div class="chips">
+          <button
+            class="chip"
+            :class="{ on: filters.recognizedOnly }"
+            :aria-pressed="filters.recognizedOnly"
+            @click="filters.recognizedOnly = !filters.recognizedOnly"
+          >
+            <i class="bi bi-patch-check"></i> Alleen erkende leerbedrijven
+          </button>
+        </div>
+        <small class="hint">Voor mbo: je stage (BPV) moet bij een door SBB erkend leerbedrijf zijn.</small>
+      </fieldset>
+
+      <fieldset>
         <legend>Minimale stagevergoeding</legend>
         <div class="allowance">
           <input

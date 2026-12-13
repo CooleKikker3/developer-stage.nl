@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'title', 'description', 'type', 'url', 'is_active', 'places', 'work_mode',
@@ -26,6 +27,9 @@ class Vacancy extends Model
 {
     /** @use HasFactory<VacancyFactory> */
     use HasFactory;
+
+    // Verwijderen = bewaren als "eerdere vacature" bij het bedrijf
+    use SoftDeletes;
 
     public const START_PERIODS = [
         'september' => 'September',

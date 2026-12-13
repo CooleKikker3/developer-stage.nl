@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'slug', 'name', 'description', 'company_type', 'kvk_number',
+    'slug', 'name', 'description', 'company_type', 'recognized_training_company', 'kvk_number',
     'phone_1', 'phone_2', 'email', 'website', 'linkedin', 'instagram', 'facebook',
 ])]
 class Company extends Model
@@ -25,6 +25,7 @@ class Company extends Model
         return [
             'claimed_at' => 'datetime',
             'company_type' => CompanyType::class,
+            'recognized_training_company' => 'boolean',
         ];
     }
 
@@ -49,6 +50,15 @@ class Company extends Model
     public function vacancies(): HasMany
     {
         return $this->hasMany(Vacancy::class);
+    }
+
+    /** Eerdere vacatures: van de kaart gehaald (inactief) of verwijderd, nieuwste eerst */
+    public function pastVacancies(): HasMany
+    {
+        return $this->hasMany(Vacancy::class)
+            ->withTrashed()
+            ->where(fn ($query) => $query->where('is_active', false)->orWhereNotNull('deleted_at'))
+            ->latest();
     }
 
     public function reviews(): HasMany

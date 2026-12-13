@@ -24,7 +24,7 @@ const error = ref('');
 const hasFilters = computed(() => {
   const f = props.filters;
   return props.query.trim() || f.tags.length || f.types.length || f.levels.length || f.periods.length
-    || f.workModes.length || f.companyTypes.length || f.minAllowance > 0 || f.verification;
+    || f.workModes.length || f.companyTypes.length || f.recognizedOnly || f.minAllowance > 0 || f.verification;
 });
 
 onMounted(async () => {
@@ -45,10 +45,10 @@ async function save() {
   busy.value = true;
   error.value = '';
   try {
-    const { tags, types, levels, periods, workModes, companyTypes, minAllowance, verification } = props.filters;
+    const { tags, types, levels, periods, workModes, companyTypes, recognizedOnly, minAllowance, verification } = props.filters;
     const { data } = await api('/alerts', {
       method: 'POST',
-      body: { name: name.value, query: props.query.trim() || null, filters: { tags, types, levels, periods, workModes, companyTypes, minAllowance, verification } },
+      body: { name: name.value, query: props.query.trim() || null, filters: { tags, types, levels, periods, workModes, companyTypes, recognizedOnly, minAllowance, verification } },
     });
     alerts.value.unshift(data);
   } catch (exception) {

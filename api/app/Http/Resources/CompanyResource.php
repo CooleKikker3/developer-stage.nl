@@ -20,6 +20,7 @@ class CompanyResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'company_type' => $this->company_type?->value, // software_company, it_department of null
+            'recognized_training_company' => $this->recognized_training_company, // erkend leerbedrijf (SBB)
             'vacancies_last_year' => $this->vacancies_last_year,
             // Profiel wordt beheerd door het bedrijf zelf (geclaimd en goedgekeurd)
             'is_claimed' => $this->isClaimed(),
@@ -51,6 +52,13 @@ class CompanyResource extends JsonResource
             ]),
             'contact_persons' => $this->contactPersons->map->only(['name', 'job_title', 'phone', 'email']),
             'vacancies' => VacancyResource::collection($this->vacancies),
+            // Niet meer beschikbaar: alleen titel, soort en jaar
+            'past_vacancies' => $this->whenLoaded('pastVacancies', fn () => $this->pastVacancies->map(fn ($vacancy) => [
+                'id' => $vacancy->id,
+                'title' => $vacancy->title,
+                'type' => $vacancy->type->value,
+                'year' => $vacancy->created_at->year,
+            ])),
         ];
     }
 }

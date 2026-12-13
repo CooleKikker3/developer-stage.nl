@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Companies\Schemas;
 
 use App\Enums\CompanyType;
 use App\Filament\Schemas\AddressFields;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -45,6 +46,11 @@ class CompanyForm
                             ->options(collect(CompanyType::cases())->mapWithKeys(fn (CompanyType $type) => [$type->value => $type->label()]))
                             ->helperText('Softwarebedrijf: software is het product. Bedrijf met IT-afdeling: bijv. een bank, webshop of gemeente met eigen developers.')
                             ->required(),
+                        // Alleen beheer: controleer het zelf op stagemarkt.nl
+                        Checkbox::make('recognized_training_company')
+                            ->label('Erkend leerbedrijf (SBB)')
+                            ->helperText('Controleer op stagemarkt.nl. Belangrijk voor mbo-studenten.')
+                            ->hidden($forCompany),
                         Textarea::make('description')->label('Beschrijving')->rows(4)->columnSpanFull(),
                     ]),
 

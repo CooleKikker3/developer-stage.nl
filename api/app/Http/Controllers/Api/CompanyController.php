@@ -23,9 +23,10 @@ class CompanyController extends Controller
                 'addresses',
                 'contactPersons',
                 'vacancies' => fn ($query) => $query->active()->with(['tags', 'levels', 'addresses:id'])->orderBy('title'),
+                'pastVacancies:id,company_id,title,type,created_at',
             ])
-            // Ook inactieve vacatures tellen mee: het gaat om hoeveel stages het bedrijf aanbiedt
-            ->withCount(['vacancies as vacancies_last_year' => fn ($query) => $query->where('created_at', '>=', now()->subYear())])
+            // Ook inactieve en verwijderde vacatures tellen mee: het gaat om hoeveel stages het bedrijf aanbiedt
+            ->withCount(['vacancies as vacancies_last_year' => fn ($query) => $query->withTrashed()->where('created_at', '>=', now()->subYear())])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->orderBy('name')

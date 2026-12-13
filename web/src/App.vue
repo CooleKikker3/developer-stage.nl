@@ -121,16 +121,17 @@ function matchesFilters(company, vacancy) {
     && anyOf(f.levels, vacancy.levels.map(level => level.slug))
     && anyOf(f.periods, vacancy.start_periods)
     && anyOf(f.workModes, [vacancy.work_mode])
-    && matchesCompanyType(company)
+    && matchesCompany(company)
     && (vacancy.allowance ?? 0) >= f.minAllowance
     && matchesVerification(vacancy, f.verification)
     && reachableLocations(company, vacancy).length > 0;
 }
 
-// Softwarebedrijf of bedrijf met IT-afdeling (geldt ook voor "Alle bedrijven")
-function matchesCompanyType(company) {
-  const selected = filters.value.companyTypes;
-  return selected.length === 0 || selected.includes(company.company_type);
+// Soort bedrijf en erkend leerbedrijf (geldt ook voor "Alle bedrijven")
+function matchesCompany(company) {
+  const f = filters.value;
+  return (f.companyTypes.length === 0 || f.companyTypes.includes(company.company_type))
+    && (!f.recognizedOnly || company.recognized_training_company);
 }
 
 // Maximale reistijd telt alleen als de student een vertrekpunt heeft ingesteld
@@ -169,7 +170,7 @@ const results = computed(() => {
     .map(company => {
       const vacancies = company.vacancies.filter(vacancy => matchingVacancyIds.value.has(vacancy.id));
       if (!vacancies.length) {
-        const addresses = filters.value.allCompanies && matchesSearch(company) && matchesCompanyType(company) ? reachableLocations(company) : [];
+        const addresses = filters.value.allCompanies && matchesSearch(company) && matchesCompany(company) ? reachableLocations(company) : [];
         return { company, vacancies, addresses, open: true };
       }
       const addressIds = new Set(vacancies.flatMap(vacancy => reachableLocations(company, vacancy).map(address => address.id)));
@@ -210,7 +211,7 @@ const focusCoordinates = computed(() => {
 const activeFilterCount = computed(() => {
   const f = filters.value;
   return f.tags.length + f.types.length + f.levels.length + f.periods.length + f.workModes.length
-    + f.companyTypes.length + (f.minAllowance > 0 ? 1 : 0) + (f.verification ? 1 : 0) + (travelLimitActive.value ? 1 : 0)
+    + f.companyTypes.length + (f.recognizedOnly ? 1 : 0) + (f.minAllowance > 0 ? 1 : 0) + (f.verification ? 1 : 0) + (travelLimitActive.value ? 1 : 0)
     + (f.allCompanies ? 1 : 0);
 });
 

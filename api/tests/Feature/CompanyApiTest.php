@@ -73,6 +73,35 @@ class CompanyApiTest extends TestCase
         $this->assertTrue($old->matches($unknown));
     }
 
+    public function test_deleted_and_inactive_vacancies_stay_as_past_vacancies(): void
+    {
+        $company = Company::factory()->create();
+        Vacancy::factory()->for($company)->create(['title' => 'Nu open']);
+        Vacancy::factory()->for($company)->inactive()->create(['title' => 'Offline']);
+        Vacancy::factory()->for($company)->create(['title' => 'Verwijderd'])->delete();
+
+        $data = $this->getJson('/api/companies')->assertOk()->json('data.0');
+
+        $this->assertSame(['Nu open'], array_column($data['vacancies'], 'title'));
+        $this->assertEqualsCanonicalizing(['Offline', 'Verwijderd'], array_column($data['past_vacancies'], 'title'));
+        $this->assertSame(3, $data['vacancies_last_year']);
+        $this->assertDatabaseCount('vacancies', 3);
+    }
+
+    public function test_an_alert_can_be_limited_to_recognized_training_companies(): void
+    {
+        $recognized = Vacancy::factory()->for(Company::factory()->state(['name' => 'Erkend', 'recognized_training_company' => true]))->create();
+        $other = Vacancy::factory()->for(Company::factory()->state(['name' => 'Anders']))->create();
+
+        $flags = collect($this->getJson('/api/companies')->json('data'))->pluck('recognized_training_company', 'name');
+        $this->assertSame(['Anders' => false, 'Erkend' => true], $flags->sortKeys()->all());
+
+        $alert = new VacancyAlert(['filters' => ['recognizedOnly' => true]]);
+        $this->assertTrue($alert->matches($recognized));
+        $this->assertFalse($alert->matches($other));
+        $this->assertTrue((new VacancyAlert(['filters' => []]))->matches($other));
+    }
+
     public function test_inactive_vacancies_are_hidden_but_companies_without_vacancies_stay_for_open_applications(): void
     {
         $open = Company::factory()->create(['name' => 'Heeft vacature']);
