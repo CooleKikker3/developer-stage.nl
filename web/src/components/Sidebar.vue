@@ -6,7 +6,7 @@ import ReportDialog from '@/components/ReportDialog.vue';
 import { auth } from '@/auth';
 import { shareUrl } from '@/urlState';
 import { travel, fastestTo, formatMinutes } from '@/travel';
-import { TRAVEL_MODES } from '@/labels';
+import { TRAVEL_MODES, COMPANY_TYPES } from '@/labels';
 
 const props = defineProps({
   company: { type: Object, default: null },
@@ -161,6 +161,10 @@ function telLink(phone) {
         <p v-if="shareMessage" class="share-message">{{ shareMessage }}</p>
 
         <ul class="key-facts">
+          <li v-if="shown.company_type" class="company-type">
+            <i class="bi" :class="shown.company_type === 'software_company' ? 'bi-code-slash' : 'bi-building'"></i>
+            {{ COMPANY_TYPES[shown.company_type] }}
+          </li>
           <li v-if="shown.rating.count">
             <button class="fact-link" @click="tab = 'reviews'">
               <i class="bi bi-star-fill star"></i>
@@ -456,6 +460,18 @@ h2 {
 .key-facts .travel i {
   color: var(--accent-light);
   font-weight: 600;
+}
+
+.key-facts .company-type {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.key-facts .company-type i {
+  color: var(--accent);
 }
 
 .key-facts .claimed,

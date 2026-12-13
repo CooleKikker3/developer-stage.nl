@@ -38,7 +38,7 @@ class VacancyAlert extends Model
      */
     public function matches(Vacancy $vacancy): bool
     {
-        $filters = $this->filters + ['tags' => [], 'types' => [], 'levels' => [], 'periods' => [], 'workModes' => [], 'minAllowance' => 0, 'verification' => ''];
+        $filters = $this->filters + ['tags' => [], 'types' => [], 'levels' => [], 'periods' => [], 'workModes' => [], 'companyTypes' => [], 'minAllowance' => 0, 'verification' => ''];
         $anyOf = fn (array $selected, array $values) => $selected === [] || array_intersect($selected, $values) !== [];
 
         $matchesFilters = $anyOf($filters['tags'], $vacancy->tags->pluck('slug')->all())
@@ -46,6 +46,7 @@ class VacancyAlert extends Model
             && $anyOf($filters['levels'], $vacancy->levels->pluck('slug')->all())
             && $anyOf($filters['periods'], $vacancy->start_periods ?? [])
             && $anyOf($filters['workModes'], [$vacancy->work_mode->value])
+            && $anyOf($filters['companyTypes'], [$vacancy->company->company_type?->value])
             && ($vacancy->allowance ?? 0) >= (int) $filters['minAllowance']
             && match ($filters['verification']) {
                 'gold' => $vacancy->verificationLevel() === 'gold',

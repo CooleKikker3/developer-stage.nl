@@ -19,6 +19,7 @@ class CompanyResource extends JsonResource
             'page_url' => SeoUrls::company($this->resource), // vindbare bedrijfspagina (SEO)
             'name' => $this->name,
             'description' => $this->description,
+            'company_type' => $this->company_type?->value, // software_company, it_department of null
             'vacancies_last_year' => $this->vacancies_last_year,
             // Profiel wordt beheerd door het bedrijf zelf (geclaimd en goedgekeurd)
             'is_claimed' => $this->isClaimed(),

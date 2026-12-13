@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { VACANCY_TYPES, START_PERIODS, WORK_MODES, TRAVEL_MODES } from '@/labels';
+import { VACANCY_TYPES, START_PERIODS, WORK_MODES, COMPANY_TYPES, TRAVEL_MODES } from '@/labels';
 import { travel } from '@/travel';
 import { emptyFilters } from '@/urlState';
 import { auth } from '@/auth';
@@ -62,6 +62,7 @@ const groups = computed(() => [
   ['Opleidingsniveau', 'levels', levels.value],
   ['Start', 'periods', START_PERIODS],
   ['Werkvorm', 'workModes', WORK_MODES],
+  ['Soort bedrijf', 'companyTypes', COMPANY_TYPES],
 ]);
 
 function toggle(key, value) {

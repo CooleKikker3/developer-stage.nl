@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CompanyType;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'slug', 'name', 'description', 'kvk_number',
+    'slug', 'name', 'description', 'company_type', 'kvk_number',
     'phone_1', 'phone_2', 'email', 'website', 'linkedin', 'instagram', 'facebook',
 ])]
 class Company extends Model
@@ -23,6 +24,7 @@ class Company extends Model
     {
         return [
             'claimed_at' => 'datetime',
+            'company_type' => CompanyType::class,
         ];
     }
 

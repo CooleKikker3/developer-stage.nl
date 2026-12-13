@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
+use App\Enums\CompanyType;
 use App\Filament\Schemas\AddressFields;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -38,6 +40,11 @@ class CompanyForm
                             ->length(8)
                             ->numeric()
                             ->hidden($forCompany),
+                        Select::make('company_type')
+                            ->label('Soort bedrijf')
+                            ->options(collect(CompanyType::cases())->mapWithKeys(fn (CompanyType $type) => [$type->value => $type->label()]))
+                            ->helperText('Softwarebedrijf: software is het product. Bedrijf met IT-afdeling: bijv. een bank, webshop of gemeente met eigen developers.')
+                            ->required(),
                         Textarea::make('description')->label('Beschrijving')->rows(4)->columnSpanFull(),
                     ]),
 

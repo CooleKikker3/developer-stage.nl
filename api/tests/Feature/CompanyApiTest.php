@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CompanyType;
 use App\Models\Address;
 use App\Models\Company;
 use App\Models\EducationLevel;
 use App\Models\Review;
 use App\Models\Tag;
 use App\Models\Vacancy;
+use App\Models\VacancyAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -41,6 +43,34 @@ class CompanyApiTest extends TestCase
             ->assertJsonPath('data.0.vacancies.0.levels.*.name', ['MBO 4', 'HBO Bachelor', 'WO Master'])
             ->assertJsonPath('data.0.vacancies.0.tags.0.slug', 'vue')
             ->assertJsonPath('data.0.vacancies.0.address_ids', [$utrecht->id]);
+    }
+
+    public function test_it_tells_what_kind_of_company_it_is(): void
+    {
+        Company::factory()->create(['name' => 'Pixel', 'company_type' => CompanyType::SoftwareCompany]);
+        Company::factory()->create(['name' => 'Bank', 'company_type' => CompanyType::ItDepartment]);
+        Company::factory()->create(['name' => 'Onbekend', 'company_type' => null]);
+
+        $types = collect($this->getJson('/api/companies')->assertOk()->json('data'))->pluck('company_type', 'name');
+
+        $this->assertSame(['Bank' => 'it_department', 'Onbekend' => null, 'Pixel' => 'software_company'], $types->sortKeys()->all());
+    }
+
+    public function test_an_alert_can_be_limited_to_a_kind_of_company(): void
+    {
+        $software = Vacancy::factory()->for(Company::factory()->state(['company_type' => CompanyType::SoftwareCompany]))->create();
+        $bank = Vacancy::factory()->for(Company::factory()->state(['company_type' => CompanyType::ItDepartment]))->create();
+        $unknown = Vacancy::factory()->for(Company::factory()->state(['company_type' => null]))->create();
+
+        $alert = new VacancyAlert(['filters' => ['companyTypes' => ['software_company']]]);
+        $this->assertTrue($alert->matches($software));
+        $this->assertFalse($alert->matches($bank));
+        $this->assertFalse($alert->matches($unknown));
+
+        // Oude alerts zonder dit filter: alles
+        $old = new VacancyAlert(['filters' => ['workModes' => []]]);
+        $this->assertTrue($old->matches($bank));
+        $this->assertTrue($old->matches($unknown));
     }
 
     public function test_inactive_vacancies_are_hidden_but_companies_without_vacancies_stay_for_open_applications(): void

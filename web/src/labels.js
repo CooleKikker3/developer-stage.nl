@@ -1,5 +1,5 @@
 // Leesbare namen voor de waarden die de API teruggeeft.
-// Houd deze gelijk aan VacancyType, WorkMode en ApplicationStatus in de api.
+// Houd deze gelijk aan VacancyType, WorkMode, CompanyType en ApplicationStatus in de api.
 // (Opleidingsniveaus en technieken komen uit de API zelf, die zijn beheerbaar.)
 
 // Keurmerk: goud = gecontroleerd in de laatste 14 dagen, zilver = in de laatste 30 dagen
@@ -48,6 +48,12 @@ export const WORK_MODES = {
   on_site: 'Op locatie',
   hybrid: 'Hybride',
   remote: 'Remote',
+};
+
+// Gelijk houden aan CompanyType in de api
+export const COMPANY_TYPES = {
+  software_company: 'Softwarebedrijf',
+  it_department: 'Bedrijf met IT-afdeling',
 };
 
 export const STATUSES = {

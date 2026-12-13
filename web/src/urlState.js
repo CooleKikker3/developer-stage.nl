@@ -13,6 +13,7 @@ export function emptyFilters() {
     levels: [],
     periods: [],
     workModes: [],
+    companyTypes: [], // 'software_company', 'it_department'
     minAllowance: 0, // in euro per maand, 0 = geen minimum
     verification: '', // '' = alles, 'silver' = goud of zilver, 'gold' = alleen goud
     maxTravel: 0, // maximale reistijd in minuten, 0 = geen maximum (werkt alleen met een vertrekpunt)
@@ -41,6 +42,7 @@ export function readUrl() {
       levels: list(params.get('niveau')),
       periods: list(params.get('start')),
       workModes: list(params.get('werkvorm')),
+      companyTypes: list(params.get('bedrijfstype')),
       minAllowance: Math.max(0, parseInt(params.get('vergoeding'), 10) || 0),
       verification: { goud: 'gold', zilver: 'silver' }[params.get('gecontroleerd')] ?? '',
       maxTravel: Math.max(0, parseInt(params.get('reistijd'), 10) || 0),
@@ -90,6 +92,7 @@ export function buildUrl({ path, query, filters }) {
   if (filters.levels.length) params.set('niveau', filters.levels.join(','));
   if (filters.periods.length) params.set('start', filters.periods.join(','));
   if (filters.workModes.length) params.set('werkvorm', filters.workModes.join(','));
+  if (filters.companyTypes.length) params.set('bedrijfstype', filters.companyTypes.join(','));
   if (filters.minAllowance > 0) params.set('vergoeding', filters.minAllowance);
   if (filters.verification) params.set('gecontroleerd', { gold: 'goud', silver: 'zilver' }[filters.verification]);
   if (filters.maxTravel > 0) params.set('reistijd', filters.maxTravel);
