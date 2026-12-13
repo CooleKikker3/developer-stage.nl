@@ -33,6 +33,7 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <!-- Tests nooit tegen betaalde diensten laten praten, ook niet als .env echte sleutels heeft -->
+        <env name="STAGEPAS_ENABLED" value="true" force="true"/>
         <env name="MOLLIE_KEY" value="" force="true"/>
         <env name="ANTHROPIC_API_KEY" value="" force="true"/>
         <env name="ANTHROPIC_ADMIN_KEY" value="" force="true"/>
