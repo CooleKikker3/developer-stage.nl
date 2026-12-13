@@ -283,8 +283,12 @@ nano /etc/nginx/sites-available/developer-stage
 server {
     listen 80;
     listen [::]:80;
-    # www → zonder www regelt Cloudflare (stap 9)
     server_name developer-stage.nl www.developer-stage.nl;
+
+    # www naar zonder www, permanent
+    if ($host = www.developer-stage.nl) {
+        return 301 https://developer-stage.nl$request_uri;
+    }
 
     include snippets/cloudflare-realip.conf;
 
@@ -308,7 +312,7 @@ server {
     }
     location ~ ^/(sitemap\.xml|robots\.txt|llms\.txt)$ {
         root /var/www/developer-stage/api/public;
-        try_files /index.php?$query_string =404;
+        try_files $uri /index.php?$query_string;
     }
 
     # Het enige PHP-bestand dat mag draaien

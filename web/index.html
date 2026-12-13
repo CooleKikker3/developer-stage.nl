@@ -10,6 +10,7 @@
     <!-- seo:head -->
     <title>Stage software development zoeken op de kaart | developer-stage.nl</title>
     <meta name="description" content="Vind je stage als developer: alle stagevacatures voor studenten Software Development (MBO, HBO en WO) op één interactieve kaart. Met de hand gecontroleerd, met reistijd en direct solliciteren.">
+    <link rel="canonical" href="%VITE_SITE_URL%/">
 
     <!-- Delen op social media / WhatsApp / LinkedIn -->
     <meta property="og:type" content="website">
@@ -17,6 +18,7 @@
     <meta property="og:locale" content="nl_NL">
     <meta property="og:title" content="Stage software development zoeken op de kaart">
     <meta property="og:description" content="Alle stagevacatures voor studenten Software Development op één interactieve kaart. Met de hand gecontroleerd.">
+    <meta property="og:url" content="%VITE_SITE_URL%/">
     <meta property="og:image" content="%VITE_SITE_URL%/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -28,10 +30,10 @@
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "developer-stage.nl",
-        "url": "/",
+        "url": "%VITE_SITE_URL%/",
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "/?q={search_term_string}",
+          "target": "%VITE_SITE_URL%/?q={search_term_string}",
           "query-input": "required name=search_term_string"
         }
       }
