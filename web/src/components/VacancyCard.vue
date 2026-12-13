@@ -9,6 +9,7 @@ import { timeAgo, formatDate } from '@/format';
 import ApplyModal from '@/components/ApplyModal.vue';
 import LetterCheckModal from '@/components/LetterCheckModal.vue';
 import { requirePass, passEnabled } from '@/pass';
+import { trackVacancy } from '@/analytics';
 
 const props = defineProps({
   vacancy: { type: Object, required: true },
@@ -61,8 +62,18 @@ async function scrollIntoView() {
   await nextTick();
   card.value?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-watch(() => props.open, open => open && scrollIntoView());
-onMounted(() => props.open && scrollIntoView());
+// Opengeklapt = bekeken (één keer per bezoek geteld, zie analytics.js)
+function opened() {
+  scrollIntoView();
+  trackVacancy(props.vacancy, 'view');
+}
+watch(() => props.open, open => open && opened());
+onMounted(() => props.open && opened());
+
+function openApply() {
+  showApply.value = true;
+  trackVacancy(props.vacancy, 'click');
+}
 
 async function toggleSaved() {
   if (!auth.user) {
@@ -169,7 +180,7 @@ async function share() {
       </dl>
 
       <!-- Direct solliciteren via onze site, als het bedrijf dat heeft aangezet -->
-      <button v-if="props.vacancy.direct_apply" type="button" class="primary-link" @click="showApply = true">
+      <button v-if="props.vacancy.direct_apply" type="button" class="primary-link" @click="openApply">
         <i class="bi bi-send"></i> Direct solliciteren
       </button>
       <a
@@ -178,6 +189,7 @@ async function share() {
         :href="props.vacancy.url"
         target="_blank"
         rel="noopener"
+        @click="trackVacancy(props.vacancy, 'click')"
       >
         {{ props.vacancy.direct_apply ? 'Bekijk de vacature op de website' : 'Bekijk en solliciteer op de website' }}
         <i class="bi bi-box-arrow-up-right"></i>

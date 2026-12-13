@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted } from 'vue';
 import { legal } from '@/legal';
+import { consent } from '@/analytics';
 
 // Voorwaarden, privacyverklaring en contact, als venster op de kaart (geen losse pagina's).
 // CONCEPTTEKSTEN: laat ze nakijken voordat de site live gaat. Bedrijfsgegevens komen uit api/.env (SITE_...).
@@ -130,7 +131,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
           </p>
 
           <h3>Cookies</h3>
-          <p>We gebruiken geen tracking- of advertentiecookies. Je browser bewaart alleen wat nodig is om ingelogd te blijven en je instellingen te onthouden.</p>
+          <p>
+            We gebruiken geen advertentiecookies. Je browser bewaart wat nodig is om ingelogd te blijven en je instellingen
+            te onthouden.<template v-if="consent.enabled"> Alleen als je daar toestemming voor geeft, gebruiken we Google Analytics
+            om te zien hoe de site gebruikt wordt (anonieme statistieken). Je keuze kun je altijd aanpassen via "Cookies" onderaan de kaart.</template>
+          </p>
+          <p>
+            Zonder cookies tellen we hoe vaak een vacature wordt bekeken en hoe vaak iemand doorklikt om te solliciteren.
+            Daarbij slaan we niets over jou op.
+          </p>
         </article>
 
         <!-- Contact -->

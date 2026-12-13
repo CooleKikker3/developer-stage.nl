@@ -42,6 +42,11 @@ class VacancyTable
                 ->badge()
                 ->color(fn (Vacancy $record) => $record->direct_apply ? 'success' : 'gray')
                 ->toggleable(isToggledHiddenByDefault: $withCompany),
+            // Anoniem geteld op de kaart (zie VacancyStatsController)
+            TextColumn::make('view_count')->label('Bekeken')->numeric()->sortable()
+                ->tooltip('Hoe vaak de vacature is opengeklapt op de kaart'),
+            TextColumn::make('click_count')->label('Doorgeklikt')->numeric()->sortable()
+                ->tooltip('Hoe vaak iemand doorklikte om te solliciteren'),
             TextColumn::make('places')->label('Plekken')->sortable()->toggleable(isToggledHiddenByDefault: $withCompany),
             TextColumn::make('addresses.city')->label('Vestiging(en)')->listWithLineBreaks(),
             TextColumn::make('link_status')->label('Linkcheck')

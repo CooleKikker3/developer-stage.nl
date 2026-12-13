@@ -21,6 +21,8 @@ import ChecksModal from '@/components/ChecksModal.vue';
 import LegalModal from '@/components/LegalModal.vue';
 import DeleteAccountModal from '@/components/DeleteAccountModal.vue';
 import VerifyEmailBanner from '@/components/VerifyEmailBanner.vue';
+import CookieBanner from '@/components/CookieBanner.vue';
+import { consent, reopenConsent } from '@/analytics';
 import { legal, openLegal, loadSite } from '@/legal';
 import { auth } from '@/auth';
 import { pass, requirePass, handleReturn } from '@/pass';
@@ -367,7 +369,10 @@ onUnmounted(() => {
         <button @click="openLegal('terms')">Voorwaarden</button>
         <button @click="openLegal('privacy')">Privacy</button>
         <button @click="openLegal('contact')">Contact</button>
+        <button v-if="consent.enabled" @click="reopenConsent">Cookies</button>
       </nav>
+
+      <CookieBanner />
 
       <p v-if="loadError" class="load-error">
         Vacatures konden niet geladen worden. Draait de API? Probeer daarna de pagina te verversen.

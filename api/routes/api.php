@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\PassController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\TravelTimeController;
+use App\Http\Controllers\Api\VacancyStatsController;
 use App\Http\Controllers\Api\VacancySubmissionController;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,9 @@ Route::post('/mollie/webhook', [PassController::class, 'webhook'])->name('mollie
 // Afmelden voor een stage-alert vanuit de mail (ondertekende link, zonder inloggen)
 Route::get('/alerts/{alert}/unsubscribe', [AlertController::class, 'unsubscribe'])->name('alerts.unsubscribe')->middleware('signed');
 Route::post('/alerts/{alert}/unsubscribe', [AlertController::class, 'unsubscribe'])->middleware('signed');
+
+// Bekeken / doorgeklikt tellen per vacature (anoniem, zonder cookies)
+Route::post('/vacancies/{vacancy}/stats', [VacancyStatsController::class, 'store'])->middleware('throttle:120,1');
 
 // Reistijd (vertrekpunt komt van de student; niet opgeslagen)
 Route::middleware('throttle:30,1')->group(function () {
