@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\CompanyType;
 use App\Filament\Schemas\AddressFields;
+use App\Filament\Schemas\ContactPersonFields;
 use App\Filament\Schemas\QuickVacancies;
 use App\Filament\Schemas\VacancyForm;
 use App\Models\Company;
@@ -124,6 +125,12 @@ class CollectCompanies extends Page
                             ->schema(AddressFields::schema()),
                     ]),
 
+                Section::make('Contactpersonen')
+                    ->compact()
+                    ->collapsible()
+                    ->columnSpanFull()
+                    ->schema([ContactPersonFields::repeater()]),
+
                 Section::make('Stagevacatures')
                     ->compact()
                     ->columnSpanFull()
@@ -226,6 +233,10 @@ class CollectCompanies extends Page
                 $company->addresses()->create(collect($address)->only(['name', 'address_line_1', 'address_line_2', 'zip_code'])->all());
             }
 
+            foreach ($state['contactPersons'] ?? [] as $person) {
+                $company->contactPersons()->create(collect($person)->only(['name', 'job_title', 'email', 'phone'])->all());
+            }
+
             QuickVacancies::create($company, $vacancies);
             $lead->update(['status' => CompanyLead::APPROVED, 'company_id' => $company->id]);
 
@@ -283,6 +294,7 @@ class CollectCompanies extends Page
                 'linkedin', 'kvk_number', 'instagram', 'facebook'])->all(),
             'recognized_training_company' => false,
             'addresses' => $addresses->all(),
+            'contactPersons' => [],
             'new_vacancies' => collect($found['vacancies'] ?? [])->map(fn (array $vacancy) => [...$vacancy, 'levels' => [], 'tags' => []])->all(),
         ]);
     }

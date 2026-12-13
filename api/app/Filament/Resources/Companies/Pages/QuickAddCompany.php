@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Companies\Pages;
 use App\Enums\CompanyType;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Schemas\AddressFields;
+use App\Filament\Schemas\ContactPersonFields;
 use App\Filament\Schemas\QuickVacancies;
 use App\Filament\Schemas\VacancyForm;
 use Filament\Forms\Components\Checkbox;
@@ -72,6 +73,12 @@ class QuickAddCompany extends CreateRecord
                     TextInput::make('email')->label('E-mail')->email(),
                     TextInput::make('phone_1')->label('Telefoon')->tel(),
                     TextInput::make('linkedin')->label('LinkedIn')->url(),
+                ]),
+
+            Step::make('Contactpersonen')
+                ->description('Optioneel')
+                ->schema([
+                    ContactPersonFields::repeater()->relationship(),
                 ]),
 
             Step::make('Vacatures')

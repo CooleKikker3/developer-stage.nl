@@ -78,6 +78,7 @@ class CollectCompaniesTest extends TestCase
             ->assertSet('data.name', 'Pixel')
             ->assertSet('data.company_type', 'software_company')
             ->set('data.recognized_training_company', true)
+            ->set('data.contactPersons', ['c' => ['name' => 'Sanne de Vries', 'job_title' => 'Recruiter', 'email' => '', 'phone' => '']])
             ->call('approve')
             ->assertHasNoErrors()
             ->assertDispatched('company-online', name: 'Pixel', today: 1)
@@ -88,6 +89,7 @@ class CollectCompaniesTest extends TestCase
         $this->assertSame('Hoofdvestiging', $company->addresses->sole()->name);
         $this->assertSame('IJsselstein', $company->addresses->sole()->city);
         $this->assertCount(2, $company->vacancies);
+        $this->assertSame('Sanne de Vries', $company->contactPersons()->sole()->name);
         $this->assertSame(CompanyLead::APPROVED, CompanyLead::firstWhere('host', 'pixel.nl')->status);
 
         // Opnieuw insturen: staat er al

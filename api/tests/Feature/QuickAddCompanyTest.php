@@ -41,6 +41,7 @@ class QuickAddCompanyTest extends TestCase
             ->set('data.recognized_training_company', true)
             ->set('data.careers_url', 'https://pixel.nl/werken-bij')
             ->set('data.addresses', ['a' => ['address_line_1' => 'Waalkade 1', 'zip_code' => '6511 XP']])
+            ->set('data.contactPersons', ['c' => ['name' => 'Sanne de Vries', 'job_title' => 'Stagebegeleider', 'email' => 'sanne@pixel.nl', 'phone' => '']])
             ->set('data.new_vacancies', [
                 'v' => ['title' => 'Stage Laravel', 'type' => 'graduation', 'url' => '', 'levels' => [$level->id], 'tags' => [$tag->id]],
             ])
@@ -52,6 +53,8 @@ class QuickAddCompanyTest extends TestCase
         $this->assertSame(CompanyType::SoftwareCompany, $company->company_type);
         $this->assertTrue($company->recognized_training_company);
         $this->assertSame('https://pixel.nl/werken-bij', $company->careers_url);
+
+        $this->assertSame('Stagebegeleider', $company->contactPersons()->sole()->job_title);
 
         $vacancy = $company->vacancies->sole();
         $this->assertSame('Stage Laravel', $vacancy->title);
