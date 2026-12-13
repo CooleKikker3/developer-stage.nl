@@ -27,7 +27,7 @@ return [
     // Beheerders moeten tweestapsverificatie instellen (authenticator-app). Alleen in tests uit.
     'admin_require_2fa' => (bool) env('ADMIN_REQUIRE_2FA', true),
 
-    'web_index' => env('WEB_INDEX', base_path('../web/dist/index.html')),
+    'web_index' => env('WEB_INDEX') ?: base_path('../web/dist/index.html'),
 
     /*
     |--------------------------------------------------------------------------
