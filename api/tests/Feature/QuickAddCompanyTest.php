@@ -32,7 +32,10 @@ class QuickAddCompanyTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/companies/snel-toevoegen')->assertOk()->assertSee('Vestigingen');
 
-        Livewire::test(QuickAddCompany::class)
+        $page = Livewire::test(QuickAddCompany::class);
+        $this->assertSame(['Hoofdvestiging'], array_column($page->get('data.addresses'), 'name'));
+
+        $page
             ->set('data.name', 'Pixel')
             ->set('data.company_type', 'software_company')
             ->set('data.recognized_training_company', true)

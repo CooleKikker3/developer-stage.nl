@@ -63,7 +63,7 @@ class CompanyForm
                             ->relationship()
                             ->columns(2)
                             ->minItems(1)
-                            ->defaultItems(1)
+                            ->default([['name' => 'Hoofdvestiging']]) // eerste vestiging heet standaard zo
                             ->addActionLabel('Vestiging toevoegen')
                             // "Hoofdvestiging (Utrecht)", maar niet "Kantoor Utrecht (Utrecht)"
                             ->itemLabel(fn (array $state) => collect([$state['name'] ?? null, $state['city'] ?? null])

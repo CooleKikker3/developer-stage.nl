@@ -65,7 +65,7 @@ class QuickAddCompany extends CreateRecord
                         ->relationship()
                         ->columns(2)
                         ->minItems(1)
-                        ->defaultItems(1)
+                        ->default([['name' => 'Hoofdvestiging']]) // eerste vestiging heet standaard zo
                         ->addActionLabel('Vestiging toevoegen')
                         ->schema(AddressFields::schema()),
                 ]),
