@@ -1,8 +1,7 @@
 <script setup>
 // Toestemming voor Google Analytics. Verschijnt alleen als GA is ingesteld (VITE_GA_ID)
 // en de bezoeker nog niet gekozen heeft. De site is pas te gebruiken na een keuze,
-// maar weigeren moet net zo makkelijk zijn als accepteren (regels van de Autoriteit Persoonsgegevens):
-// daarom twee gelijke knoppen.
+// met twee even grote knoppen (weigeren grijs, accepteren in de huisstijlkleur).
 import { consent, setConsent } from '@/analytics';
 import { openLegal } from '@/legal';
 </script>
@@ -21,8 +20,8 @@ import { openLegal } from '@/legal';
         <button type="button" class="inline-link" @click="openLegal('privacy')">privacyverklaring</button>.
       </p>
       <div class="buttons">
-        <button type="button" @click="setConsent(false)">Weigeren</button>
-        <button type="button" @click="setConsent(true)">Accepteren</button>
+        <button type="button" class="refuse" @click="setConsent(false)">Weigeren</button>
+        <button type="button" class="accept" @click="setConsent(true)">Accepteren</button>
       </div>
     </div>
   </div>
@@ -88,7 +87,7 @@ p {
   cursor: pointer;
 }
 
-/* Twee gelijke knoppen: weigeren is net zo makkelijk als accepteren */
+/* Even grote knoppen; weigeren grijs maar goed zichtbaar */
 .buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -100,12 +99,21 @@ p {
   padding: 12px;
   border: none;
   border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-ink);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.accept {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.refuse {
+  border: 1px solid var(--border) !important;
+  background: var(--border);
+  color: var(--text-soft);
 }
 
 .buttons button:hover {
