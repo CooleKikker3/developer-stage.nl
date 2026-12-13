@@ -132,7 +132,7 @@ class VacancyForm
             CheckboxList::make('start_periods')->label('Startperiode')->options(Vacancy::START_PERIODS)->columns(2),
             DatePicker::make('apply_deadline')
                 ->label('Solliciteren kan tot en met')
-                ->helperText('Optioneel. Na deze datum verdwijnt de vacature vanzelf van de kaart.'),
+                ->helperText('Optioneel. Twee dagen na deze datum verdwijnt de vacature vanzelf van de kaart.'),
 
             self::directApplySection($company?->email),
         ];

@@ -39,7 +39,7 @@ class QuickVacancies
                 TextInput::make('url')->label('Link naar de vacature')->url()->maxLength(255),
                 DatePicker::make('apply_deadline')
                     ->label('Solliciteren kan tot en met')
-                    ->helperText('Optioneel. Daarna verdwijnt de vacature vanzelf van de kaart.'),
+                    ->helperText('Optioneel. Twee dagen na deze datum verdwijnt de vacature vanzelf van de kaart.'),
                 CheckboxList::make('levels')
                     ->label('Opleidingsniveau')
                     ->options(fn () => EducationLevel::orderBy('sort_order')->pluck('name', 'id'))
