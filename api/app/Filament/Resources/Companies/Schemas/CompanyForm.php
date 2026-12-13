@@ -81,6 +81,11 @@ class CompanyForm
                         TextInput::make('phone_2')->label('Telefoon 2')->tel(),
                         TextInput::make('email')->label('E-mail')->email(),
                         TextInput::make('website')->url(),
+                        TextInput::make('careers_url')
+                            ->label('Werken-bij-pagina')
+                            ->url()
+                            ->helperText('Alleen voor het beheer: snel kijken of er nieuwe vacatures zijn.')
+                            ->hidden($forCompany),
                         TextInput::make('linkedin')->label('LinkedIn')->url(),
                         TextInput::make('instagram')->url(),
                         TextInput::make('facebook')->url(),

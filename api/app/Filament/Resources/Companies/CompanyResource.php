@@ -6,11 +6,13 @@ use App\Filament\Company\Resources\MyCompany\RelationManagers\ContactPersonsRela
 use App\Filament\Resources\Companies\Pages\CreateCompany;
 use App\Filament\Resources\Companies\Pages\EditCompany;
 use App\Filament\Resources\Companies\Pages\ListCompanies;
+use App\Filament\Resources\Companies\Pages\QuickAddCompany;
 use App\Filament\Resources\Companies\RelationManagers\VacanciesRelationManager;
 use App\Filament\Resources\Companies\Schemas\CompanyForm;
 use App\Filament\Resources\Companies\Tables\CompaniesTable;
 use App\Models\Company;
 use BackedEnum;
+use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -44,6 +46,20 @@ class CompanyResource extends Resource
         return parent::getGlobalSearchEloquentQuery()->with('addresses');
     }
 
+    /** Extra menu-item voor de snel-toevoegen-wizard */
+    public static function getNavigationItems(): array
+    {
+        return [
+            ...parent::getNavigationItems(),
+            NavigationItem::make('Bedrijf snel toevoegen')
+                ->group(static::getNavigationGroup())
+                ->icon(Heroicon::OutlinedBolt)
+                ->sort(static::getNavigationSort())
+                ->url(fn () => static::getUrl('quick-add'))
+                ->isActiveWhen(fn () => request()->routeIs(static::getRouteBaseName().'.quick-add')),
+        ];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return CompanyForm::configure($schema);
@@ -67,6 +83,7 @@ class CompanyResource extends Resource
         return [
             'index' => ListCompanies::route('/'),
             'create' => CreateCompany::route('/create'),
+            'quick-add' => QuickAddCompany::route('/snel-toevoegen'),
             'edit' => EditCompany::route('/{record}/edit'),
         ];
     }

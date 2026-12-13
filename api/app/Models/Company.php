@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 #[Fillable([
     'slug', 'name', 'description', 'company_type', 'recognized_training_company', 'kvk_number',
-    'phone_1', 'phone_2', 'email', 'website', 'linkedin', 'instagram', 'facebook',
+    'phone_1', 'phone_2', 'email', 'website', 'careers_url', 'linkedin', 'instagram', 'facebook',
 ])]
 class Company extends Model
 {
