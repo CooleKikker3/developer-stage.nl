@@ -14,3 +14,6 @@ Schedule::command('vacancies:check-links')->dailyAt('03:00');
 
 // Stage-alerts (Stagepas): elke ochtend een mail met nieuwe vacatures die passen
 Schedule::command('alerts:send')->dailyAt('08:00');
+
+// Ingestuurde bedrijfswebsites ophalen (Bedrijven verzamelen in het beheer)
+Schedule::command('leads:process')->everyMinute()->withoutOverlapping(10);

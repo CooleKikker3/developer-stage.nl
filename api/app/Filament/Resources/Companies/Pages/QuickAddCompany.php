@@ -3,16 +3,11 @@
 namespace App\Filament\Resources\Companies\Pages;
 
 use App\Enums\CompanyType;
-use App\Enums\VacancyType;
-use App\Enums\WorkMode;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Schemas\AddressFields;
+use App\Filament\Schemas\QuickVacancies;
 use App\Filament\Schemas\VacancyForm;
-use App\Models\Company;
-use App\Models\EducationLevel;
-use App\Models\Tag;
 use Filament\Forms\Components\Checkbox;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -82,33 +77,7 @@ class QuickAddCompany extends CreateRecord
             Step::make('Vacatures')
                 ->description('Optioneel')
                 ->schema([
-                    Repeater::make('new_vacancies')
-                        ->label('Vacatures')
-                        ->helperText('Komen op alle vestigingen van dit bedrijf. De rest (omschrijving, vergoeding, direct solliciteren) vul je later aan bij het bedrijf.')
-                        ->defaultItems(0)
-                        ->columns(2)
-                        ->addActionLabel('Vacature toevoegen')
-                        ->dehydrated(false)
-                        ->itemLabel(fn (array $state) => $state['title'] ?? null)
-                        ->schema([
-                            TextInput::make('title')->label('Titel')->required()->maxLength(255)->columnSpanFull(),
-                            Select::make('type')
-                                ->label('Soort stage')
-                                ->options(VacancyForm::enumOptions(VacancyType::cases()))
-                                ->required(),
-                            TextInput::make('url')->label('Link naar de vacature')->url()->maxLength(255),
-                            CheckboxList::make('levels')
-                                ->label('Opleidingsniveau')
-                                ->options(fn () => EducationLevel::orderBy('sort_order')->pluck('name', 'id'))
-                                ->columns(4)
-                                ->columnSpanFull(),
-                            Select::make('tags')
-                                ->label('Technieken')
-                                ->options(fn () => Tag::orderBy('name')->pluck('name', 'id'))
-                                ->multiple()
-                                ->searchable()
-                                ->columnSpanFull(),
-                        ]),
+                    QuickVacancies::repeater(),
                 ]),
         ];
     }
@@ -116,23 +85,7 @@ class QuickAddCompany extends CreateRecord
     /** Vacatures pas aanmaken als het bedrijf en zijn vestigingen er zijn */
     protected function afterCreate(): void
     {
-        /** @var Company $company */
-        $company = $this->record;
-        $addressIds = $company->addresses()->pluck('id');
-
-        foreach ($this->data['new_vacancies'] ?? [] as $item) {
-            $vacancy = $company->vacancies()->create([
-                'title' => $item['title'],
-                'type' => $item['type'],
-                'url' => $item['url'] ?: null,
-                'work_mode' => WorkMode::OnSite,
-                'places' => 1,
-                'is_active' => true,
-            ]);
-            $vacancy->addresses()->sync($addressIds);
-            $vacancy->levels()->sync($item['levels'] ?? []);
-            $vacancy->tags()->sync($item['tags'] ?? []);
-        }
+        QuickVacancies::create($this->record, $this->data['new_vacancies'] ?? []);
     }
 
     protected function getCreatedNotificationTitle(): ?string
