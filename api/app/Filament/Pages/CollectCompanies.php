@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Enums\CompanyType;
 use App\Filament\Schemas\AddressFields;
 use App\Filament\Schemas\ContactPersonFields;
+use App\Filament\Schemas\DuplicateWarning;
 use App\Filament\Schemas\QuickVacancies;
 use App\Filament\Schemas\VacancyForm;
 use App\Models\Company;
@@ -86,13 +87,15 @@ class CollectCompanies extends Page
             ->statePath('data')
             ->columns(2)
             ->components([
-                TextInput::make('name')->label('Naam')->required()->maxLength(255),
+                DuplicateWarning::callout(),
+                DuplicateWarning::confirmation(),
+                TextInput::make('name')->label('Naam')->required()->maxLength(255)->live(onBlur: true),
                 Select::make('company_type')
                     ->label('Soort bedrijf')
                     ->options(VacancyForm::enumOptions(CompanyType::cases()))
                     ->required(),
-                TextInput::make('website')->url()->maxLength(255),
-                TextInput::make('careers_url')->label('Werken-bij-pagina')->url()->maxLength(255),
+                TextInput::make('website')->url()->maxLength(255)->live(onBlur: true),
+                TextInput::make('careers_url')->label('Werken-bij-pagina')->url()->maxLength(255)->live(onBlur: true),
                 Checkbox::make('recognized_training_company')
                     ->label('Erkend leerbedrijf (SBB)')
                     ->helperText(new HtmlString('Controleer op <a href="https://stagemarkt.nl" target="_blank" rel="noopener" style="text-decoration: underline">stagemarkt.nl</a>.'))
@@ -105,10 +108,10 @@ class CollectCompanies extends Page
                     ->collapsible()
                     ->columnSpanFull()
                     ->schema([
-                        TextInput::make('email')->label('E-mail')->email(),
-                        TextInput::make('phone_1')->label('Telefoon')->tel(),
+                        TextInput::make('email')->label('E-mail')->email()->live(onBlur: true),
+                        TextInput::make('phone_1')->label('Telefoon')->tel()->live(onBlur: true),
                         TextInput::make('linkedin')->label('LinkedIn')->url(),
-                        TextInput::make('kvk_number')->label('KvK-nummer')->length(8)->numeric(),
+                        TextInput::make('kvk_number')->label('KvK-nummer')->length(8)->numeric()->live(onBlur: true),
                         TextInput::make('instagram')->url(),
                         TextInput::make('facebook')->url(),
                     ]),
@@ -160,6 +163,14 @@ class CollectCompanies extends Page
     public function failed(): Collection
     {
         return CompanyLead::where('status', CompanyLead::FAILED)->latest()->limit(10)->get();
+    }
+
+    /** Overgeslagen omdat het bedrijf al op de kaart staat (zelfde website) */
+    #[Computed]
+    public function alreadyListed(): Collection
+    {
+        return CompanyLead::where('status', CompanyLead::REJECTED)->whereNotNull('company_id')
+            ->where('updated_at', '>=', now()->subDay())->with('company:id,name')->latest('updated_at')->limit(10)->get();
     }
 
     #[Computed]

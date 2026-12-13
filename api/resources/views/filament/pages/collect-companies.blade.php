@@ -128,7 +128,7 @@
             </div>
         @endif
 
-        @if ($this->pending->isNotEmpty() || $this->failed->isNotEmpty())
+        @if ($this->pending->isNotEmpty() || $this->failed->isNotEmpty() || $this->alreadyListed->isNotEmpty())
             <div class="cc-top">
                 @if ($this->pending->isNotEmpty())
                     <div class="cc-card">
@@ -136,6 +136,21 @@
                         <ul class="cc-list">
                             @foreach ($this->pending as $item)
                                 <li><span>{{ $item->host }}</span><span class="cc-spin"></span></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                @if ($this->alreadyListed->isNotEmpty())
+                    <div class="cc-card">
+                        <p class="cc-label">Overgeslagen: staat al op de kaart</p>
+                        <ul class="cc-list">
+                            @foreach ($this->alreadyListed as $item)
+                                <li>
+                                    <span>{{ $item->host }}</span>
+                                    <x-filament::link :href="\App\Filament\Resources\Companies\CompanyResource::getUrl('edit', ['record' => $item->company_id])" size="sm">
+                                        {{ $item->company?->name ?? 'Bekijken' }}
+                                    </x-filament::link>
+                                </li>
                             @endforeach
                         </ul>
                     </div>

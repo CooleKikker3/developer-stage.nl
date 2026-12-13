@@ -6,6 +6,7 @@ use App\Enums\CompanyType;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Schemas\AddressFields;
 use App\Filament\Schemas\ContactPersonFields;
+use App\Filament\Schemas\DuplicateWarning;
 use App\Filament\Schemas\QuickVacancies;
 use App\Filament\Schemas\VacancyForm;
 use Filament\Forms\Components\Checkbox;
@@ -37,16 +38,18 @@ class QuickAddCompany extends CreateRecord
             Step::make('Bedrijf')
                 ->columns(2)
                 ->schema([
-                    TextInput::make('name')->label('Naam')->required()->maxLength(255)->autofocus(),
+                    DuplicateWarning::callout(),
+                    TextInput::make('name')->label('Naam')->required()->maxLength(255)->autofocus()->live(onBlur: true),
                     Select::make('company_type')
                         ->label('Soort bedrijf')
                         ->options(VacancyForm::enumOptions(CompanyType::cases()))
                         ->required(),
-                    TextInput::make('website')->url()->placeholder('https://www.bedrijf.nl'),
+                    TextInput::make('website')->url()->placeholder('https://www.bedrijf.nl')->live(onBlur: true),
                     TextInput::make('careers_url')
                         ->label('Werken-bij-pagina')
                         ->url()
-                        ->placeholder('https://www.bedrijf.nl/werken-bij'),
+                        ->placeholder('https://www.bedrijf.nl/werken-bij')
+                        ->live(onBlur: true),
                     Checkbox::make('recognized_training_company')
                         ->label('Erkend leerbedrijf (SBB)')
                         ->columnSpanFull(),
@@ -56,6 +59,7 @@ class QuickAddCompany extends CreateRecord
             Step::make('Vestigingen')
                 ->description('Elke vestiging is een stip op de kaart')
                 ->schema([
+                    DuplicateWarning::callout(),
                     Repeater::make('addresses')
                         ->hiddenLabel()
                         ->relationship()
@@ -70,21 +74,25 @@ class QuickAddCompany extends CreateRecord
                 ->description('Optioneel')
                 ->columns(2)
                 ->schema([
-                    TextInput::make('email')->label('E-mail')->email(),
-                    TextInput::make('phone_1')->label('Telefoon')->tel(),
+                    DuplicateWarning::callout(),
+                    TextInput::make('email')->label('E-mail')->email()->live(onBlur: true),
+                    TextInput::make('phone_1')->label('Telefoon')->tel()->live(onBlur: true),
                     TextInput::make('linkedin')->label('LinkedIn')->url(),
                 ]),
 
             Step::make('Contactpersonen')
                 ->description('Optioneel')
                 ->schema([
+                    DuplicateWarning::callout(),
                     ContactPersonFields::repeater()->relationship(),
                 ]),
 
             Step::make('Vacatures')
                 ->description('Optioneel')
                 ->schema([
+                    DuplicateWarning::callout(),
                     QuickVacancies::repeater(),
+                    DuplicateWarning::confirmation(),
                 ]),
         ];
     }

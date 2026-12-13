@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Companies\Schemas;
 
 use App\Enums\CompanyType;
 use App\Filament\Schemas\AddressFields;
+use App\Filament\Schemas\DuplicateWarning;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -26,10 +27,14 @@ class CompanyForm
         return $schema
             ->columns(1)
             ->components([
+                // Staat dit bedrijf er al in? (alleen beheer)
+                DuplicateWarning::callout()->hidden($forCompany),
+                DuplicateWarning::confirmation()->hidden($forCompany),
+
                 Section::make('Bedrijf')
                     ->columns(2)
                     ->schema([
-                        TextInput::make('name')->label('Naam')->required()->maxLength(255),
+                        TextInput::make('name')->label('Naam')->required()->maxLength(255)->live(onBlur: true),
                         TextInput::make('slug')
                             ->label('Slug (voor deelbare link)')
                             ->helperText('Laat leeg om automatisch uit de naam te maken.')
@@ -40,6 +45,7 @@ class CompanyForm
                             ->label('KvK-nummer')
                             ->length(8)
                             ->numeric()
+                            ->live(onBlur: true)
                             ->hidden($forCompany),
                         Select::make('company_type')
                             ->label('Soort bedrijf')
@@ -77,13 +83,14 @@ class CompanyForm
                     ->columns(2)
                     ->collapsible()
                     ->schema([
-                        TextInput::make('phone_1')->label('Telefoon')->tel(),
+                        TextInput::make('phone_1')->label('Telefoon')->tel()->live(onBlur: true),
                         TextInput::make('phone_2')->label('Telefoon 2')->tel(),
-                        TextInput::make('email')->label('E-mail')->email(),
-                        TextInput::make('website')->url(),
+                        TextInput::make('email')->label('E-mail')->email()->live(onBlur: true),
+                        TextInput::make('website')->url()->live(onBlur: true),
                         TextInput::make('careers_url')
                             ->label('Werken-bij-pagina')
                             ->url()
+                            ->live(onBlur: true)
                             ->helperText('Alleen voor het beheer: snel kijken of er nieuwe vacatures zijn.')
                             ->hidden($forCompany),
                         TextInput::make('linkedin')->label('LinkedIn')->url(),
