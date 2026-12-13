@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable([
     'title', 'description', 'type', 'url', 'is_active', 'places', 'work_mode',
     'direct_apply', 'apply_email', 'apply_fields',
-    'allowance', 'start_periods',
+    'allowance', 'start_periods', 'apply_deadline',
 ])]
 class Vacancy extends Model
 {
@@ -74,6 +74,7 @@ class Vacancy extends Model
             'places' => 'integer',
             'allowance' => 'integer',
             'start_periods' => 'array',
+            'apply_deadline' => 'date',
         ];
     }
 

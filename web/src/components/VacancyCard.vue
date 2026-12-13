@@ -5,7 +5,7 @@ import { applications, saveApplication, removeApplication } from '@/applications
 import { VERIFICATION_LEVELS, VACANCY_TYPES, START_PERIODS, WORK_MODES, STATUSES, TRAVEL_MODES } from '@/labels';
 import { travel, formatMinutes } from '@/travel';
 import { shareUrl } from '@/urlState';
-import { timeAgo, formatDate } from '@/format';
+import { timeAgo, formatDate, deadlineText } from '@/format';
 import ApplyModal from '@/components/ApplyModal.vue';
 import LetterCheckModal from '@/components/LetterCheckModal.vue';
 import { requirePass, passEnabled } from '@/pass';
@@ -21,6 +21,8 @@ const props = defineProps({
 const emit = defineEmits(['toggle', 'report', 'login-required']);
 
 const showApply = ref(false);
+// "Nog 3 dagen" / "Tot 15 jan" (urgent = binnen een week)
+const deadline = computed(() => deadlineText(props.vacancy.apply_deadline));
 const showCheck = ref(false);
 
 // Brief- en CV-check (Stagepas): eerst inloggen, dan de pas
@@ -136,6 +138,7 @@ async function share() {
         <span><i class="bi bi-people"></i> {{ props.vacancy.places === 1 ? '1 plek' : `${props.vacancy.places} plekken` }}</span>
         <span><i class="bi bi-laptop"></i> {{ WORK_MODES[props.vacancy.work_mode] }}</span>
         <span><i class="bi bi-cash-coin"></i> {{ props.vacancy.allowance ? `€ ${props.vacancy.allowance} p/m` : 'Geen vergoeding' }}</span>
+        <span v-if="deadline" class="deadline" :class="{ urgent: deadline.urgent }"><i class="bi bi-alarm"></i> {{ deadline.text }}</span>
       </span>
       <!-- Opleidingsniveaus als labels, zodat je meteen ziet of de stage bij je past -->
       <span v-if="props.vacancy.levels.length" class="level-tags">
@@ -166,6 +169,10 @@ async function share() {
           <dd class="tags">
             <span v-for="level in props.vacancy.levels" :key="level.slug">{{ level.name }}</span>
           </dd>
+        </template>
+        <template v-if="props.vacancy.apply_deadline">
+          <dt>Solliciteren</dt>
+          <dd>Tot en met {{ formatDate(props.vacancy.apply_deadline) }}</dd>
         </template>
         <template v-if="props.vacancy.start_periods.length">
           <dt>Start</dt>
@@ -417,6 +424,13 @@ async function share() {
 .facts-row i,
 .locations i {
   color: var(--muted);
+}
+
+/* Sollicitatiedeadline binnen een week: rood en vet */
+.facts-row .deadline.urgent,
+.facts-row .deadline.urgent i {
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .locations {

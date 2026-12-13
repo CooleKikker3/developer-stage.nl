@@ -47,6 +47,9 @@ class VacancyTable
                 ->tooltip('Hoe vaak de vacature is opengeklapt op de kaart'),
             TextColumn::make('click_count')->label('Doorgeklikt')->numeric()->sortable()
                 ->tooltip('Hoe vaak iemand doorklikte om te solliciteren'),
+            TextColumn::make('apply_deadline')->label('Deadline')->date('j M Y')->sortable()->placeholder('—')
+                ->color(fn (Vacancy $record) => $record->apply_deadline?->lt(today()->addDays(7)) ? 'danger' : null)
+                ->toggleable(),
             TextColumn::make('places')->label('Plekken')->sortable()->toggleable(isToggledHiddenByDefault: $withCompany),
             TextColumn::make('addresses.city')->label('Vestiging(en)')->listWithLineBreaks(),
             TextColumn::make('link_status')->label('Linkcheck')

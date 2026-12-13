@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\EducationLevel;
 use App\Models\Tag;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -36,6 +37,9 @@ class QuickVacancies
                     ->options(VacancyForm::enumOptions(VacancyType::cases()))
                     ->required(),
                 TextInput::make('url')->label('Link naar de vacature')->url()->maxLength(255),
+                DatePicker::make('apply_deadline')
+                    ->label('Solliciteren kan tot en met')
+                    ->helperText('Optioneel. Daarna verdwijnt de vacature vanzelf van de kaart.'),
                 CheckboxList::make('levels')
                     ->label('Opleidingsniveau')
                     ->options(fn () => EducationLevel::orderBy('sort_order')->pluck('name', 'id'))
@@ -60,6 +64,7 @@ class QuickVacancies
                 'title' => $item['title'],
                 'type' => $item['type'],
                 'url' => ($item['url'] ?? null) ?: null,
+                'apply_deadline' => ($item['apply_deadline'] ?? null) ?: null,
                 'work_mode' => WorkMode::OnSite,
                 'places' => 1,
                 'is_active' => true,

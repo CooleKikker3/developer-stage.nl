@@ -32,6 +32,7 @@ class VacancyResource extends JsonResource
             'allowance' => $this->allowance,
             'levels' => $this->levels->map->only(['name', 'slug', 'sort_order']), // opleidingsniveaus, in vaste volgorde
             'start_periods' => $this->start_periods ?? [],
+            'apply_deadline' => $this->apply_deadline?->toDateString(), // solliciteren kan tot en met (of null)
             'tags' => $this->tags->map->only(['name', 'slug']),
             // Vestigingen waar je deze stage loopt (id's uit company.addresses)
             'address_ids' => $this->addresses->pluck('id'),

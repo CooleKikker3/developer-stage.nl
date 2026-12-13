@@ -10,6 +10,7 @@ use App\Models\Vacancy;
 use App\Support\ApplyFields;
 use Closure;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -129,6 +130,9 @@ class VacancyForm
                 ->columns(4)
                 ->columnSpanFull(),
             CheckboxList::make('start_periods')->label('Startperiode')->options(Vacancy::START_PERIODS)->columns(2),
+            DatePicker::make('apply_deadline')
+                ->label('Solliciteren kan tot en met')
+                ->helperText('Optioneel. Na deze datum verdwijnt de vacature vanzelf van de kaart.'),
 
             self::directApplySection($company?->email),
         ];

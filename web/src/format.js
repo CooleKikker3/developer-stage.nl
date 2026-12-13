@@ -8,6 +8,18 @@ export function timeAgo(date) {
   return relative.format(Math.round(days / 365), 'year');
 }
 
+// Sollicitatiedeadline (tot en met die dag): { text: "Nog 3 dagen", urgent: true } of null
+export function deadlineText(date) {
+  if (!date) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((new Date(date + 'T00:00:00') - today) / 86_400_000);
+  if (days < 0) return null;
+  if (days === 0) return { text: 'Laatste dag om te solliciteren', urgent: true };
+  if (days <= 7) return { text: days === 1 ? 'Nog 1 dag' : `Nog ${days} dagen`, urgent: true };
+  return { text: 'Tot ' + new Date(date + 'T00:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }), urgent: false };
+}
+
 // "12 oktober 2026"
 export function formatDate(date) {
   return new Date(date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
